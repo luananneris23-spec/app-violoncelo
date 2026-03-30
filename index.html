@@ -1,0 +1,2889 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arco & Nota — Alfabetização Musical para Violoncelo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════
+   DESIGN SYSTEM — Clássico, Concertos, Cordas
+   Paleta: marfim envelhecido, ouro velho, bordeaux, carvão
+   ══════════════════════════════════════════════════════ */
+:root {
+  --ivory:       #F5F0E8;
+  --ivory-dark:  #EDE5D0;
+  --ivory-deep:  #D4C9A8;
+  --gold:        #B8963E;
+  --gold-light:  #D4AF6A;
+  --gold-pale:   #F0E4C0;
+  --bordeaux:    #6B1E2E;
+  --bordeaux-light: #8B2E40;
+  --charcoal:    #1A1410;
+  --ink:         #2C2218;
+  --ink-mid:     #4A3828;
+  --ink-soft:    #7A6248;
+  --paper:       #FAF6EE;
+  --paper-warm:  #F7F0E0;
+  --green-check: #2E6B3E;
+  --shadow:      rgba(26,20,16,0.15);
+  --shadow-deep: rgba(26,20,16,0.35);
+
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body:    'Cormorant Garamond', Georgia, serif;
+  --font-text:    'EB Garamond', Georgia, serif;
+
+  --radius: 2px;
+  --radius-md: 4px;
+  --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--charcoal);
+  color: var(--ivory);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Background texture ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(ellipse at 20% 10%, rgba(184,150,62,0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 90%, rgba(107,30,46,0.08) 0%, transparent 50%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ═══════════════════════════════════════
+   SPLASH / COVER
+   ═══════════════════════════════════════ */
+#splash {
+  position: fixed;
+  inset: 0;
+  background: var(--charcoal);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+#splash.hidden { opacity: 0; pointer-events: none; transform: scale(1.02); }
+
+.splash-ornament {
+  font-size: 4rem;
+  margin-bottom: 1.5rem;
+  filter: drop-shadow(0 0 40px rgba(184,150,62,0.4));
+  animation: float 4s ease-in-out infinite;
+}
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+
+.splash-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 700;
+  color: var(--ivory);
+  letter-spacing: 0.02em;
+  text-align: center;
+  line-height: 1.1;
+}
+.splash-title em {
+  font-style: italic;
+  color: var(--gold);
+}
+.splash-subtitle {
+  font-family: var(--font-body);
+  font-size: 1.1rem;
+  color: var(--ivory-deep);
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  margin-top: 0.75rem;
+  margin-bottom: 3rem;
+}
+.splash-divider {
+  width: 200px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 1.5rem auto;
+}
+.splash-btn {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 1rem 3rem;
+  background: transparent;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.splash-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s ease;
+}
+.splash-btn:hover::before { transform: scaleX(1); }
+.splash-btn:hover { color: var(--charcoal); }
+.splash-btn span { position: relative; z-index: 1; }
+
+/* ═══════════════════════════════════════
+   LAYOUT PRINCIPAL
+   ═══════════════════════════════════════ */
+#app {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+#app.visible { opacity: 1; }
+
+/* ── Header ── */
+header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 2rem;
+  border-bottom: 1px solid rgba(184,150,62,0.25);
+  background: rgba(26,20,16,0.7);
+  backdrop-filter: blur(10px);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-brand {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--ivory);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.header-brand .brand-icon { font-size: 1.6rem; }
+.header-brand em { color: var(--gold); font-style: italic; }
+
+.header-phase {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* ── Sidebar ── */
+nav#sidebar {
+  background: rgba(20,15,10,0.6);
+  border-right: 1px solid rgba(184,150,62,0.15);
+  padding: 1.5rem 0;
+  overflow-y: auto;
+  height: calc(100vh - 61px);
+  position: sticky;
+  top: 61px;
+}
+
+.nav-section-label {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  padding: 1.5rem 1.5rem 0.5rem;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1.5rem;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--ivory-deep);
+  border-left: 2px solid transparent;
+  position: relative;
+}
+.nav-item:hover {
+  background: rgba(184,150,62,0.06);
+  color: var(--ivory);
+  border-left-color: rgba(184,150,62,0.4);
+}
+.nav-item.active {
+  background: rgba(184,150,62,0.1);
+  color: var(--gold-light);
+  border-left-color: var(--gold);
+}
+.nav-item .nav-icon { font-size: 1.1rem; opacity: 0.8; }
+.nav-item .nav-badge {
+  margin-left: auto;
+  font-size: 0.65rem;
+  padding: 0.15rem 0.5rem;
+  background: var(--bordeaux);
+  color: var(--ivory);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.nav-item .nav-lock { margin-left: auto; opacity: 0.4; font-size: 0.8rem; }
+
+/* ── Main content ── */
+main#content {
+  padding: 2rem 2.5rem;
+  overflow-y: auto;
+  height: calc(100vh - 61px);
+}
+
+/* ═══════════════════════════════════════
+   SHARED COMPONENTS
+   ═══════════════════════════════════════ */
+.page { display: none; animation: fadeIn 0.4s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  font-weight: 700;
+  color: var(--ivory);
+  margin-bottom: 0.25rem;
+}
+.page-title em { color: var(--gold); font-style: italic; }
+
+.page-subtitle {
+  font-family: var(--font-body);
+  font-size: 1.1rem;
+  color: var(--ink-soft);
+  margin-bottom: 2rem;
+  font-style: italic;
+}
+
+.ornament-line {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+  color: var(--gold);
+  opacity: 0.5;
+  font-size: 0.9rem;
+}
+.ornament-line::before, .ornament-line::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--gold);
+  opacity: 0.4;
+}
+
+.card {
+  background: rgba(245,240,232,0.04);
+  border: 1px solid rgba(184,150,62,0.15);
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+  transition: var(--transition);
+}
+.card:hover { border-color: rgba(184,150,62,0.3); background: rgba(245,240,232,0.06); }
+
+.card-title {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--gold-light);
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.card-body {
+  font-family: var(--font-text);
+  font-size: 1rem;
+  color: var(--ivory-deep);
+  line-height: 1.7;
+}
+
+.tip-box {
+  background: rgba(184,150,62,0.08);
+  border-left: 3px solid var(--gold);
+  padding: 1rem 1.25rem;
+  margin: 1rem 0;
+  font-family: var(--font-text);
+  font-size: 0.95rem;
+  color: var(--ivory-deep);
+  line-height: 1.6;
+}
+.tip-box strong { color: var(--gold-light); font-family: var(--font-body); }
+
+.btn {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  letter-spacing: 0.1em;
+  padding: 0.7rem 1.8rem;
+  cursor: pointer;
+  transition: var(--transition);
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.btn-primary {
+  background: var(--gold);
+  color: var(--charcoal);
+  font-weight: 600;
+}
+.btn-primary:hover { background: var(--gold-light); }
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+}
+.btn-outline:hover { background: rgba(184,150,62,0.1); }
+.btn-danger {
+  background: var(--bordeaux);
+  color: var(--ivory);
+}
+.btn-danger:hover { background: var(--bordeaux-light); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.6rem;
+  font-family: var(--font-body);
+}
+.badge-gold { background: rgba(184,150,62,0.2); color: var(--gold-light); border: 1px solid rgba(184,150,62,0.3); }
+.badge-bordeaux { background: rgba(107,30,46,0.3); color: #D4829A; border: 1px solid rgba(107,30,46,0.4); }
+.badge-green { background: rgba(46,107,62,0.2); color: #7BC49A; border: 1px solid rgba(46,107,62,0.3); }
+
+.progress-bar-wrap {
+  height: 4px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 0.5rem;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--gold-light));
+  transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+}
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+/* ═══════════════════════════════════════
+   DASHBOARD
+   ═══════════════════════════════════════ */
+.dashboard-hero {
+  background: linear-gradient(135deg, rgba(107,30,46,0.3) 0%, rgba(26,20,16,0.8) 100%);
+  border: 1px solid rgba(184,150,62,0.2);
+  padding: 2rem;
+  margin-bottom: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+.dashboard-hero::before {
+  content: '𝄞';
+  position: absolute;
+  right: 2rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 8rem;
+  color: rgba(184,150,62,0.06);
+  font-family: serif;
+  line-height: 1;
+}
+.dashboard-hero-title {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--ivory);
+  margin-bottom: 0.5rem;
+}
+.dashboard-hero-sub {
+  font-family: var(--font-body);
+  color: var(--ink-soft);
+  font-size: 1rem;
+  font-style: italic;
+  margin-bottom: 1.5rem;
+}
+.stat-row {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+.stat-item { text-align: center; }
+.stat-num {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--gold);
+  display: block;
+}
+.stat-label {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.phase-card {
+  border: 1px solid rgba(184,150,62,0.2);
+  padding: 1.25rem;
+  background: rgba(184,150,62,0.04);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.phase-card:hover { border-color: var(--gold); background: rgba(184,150,62,0.08); }
+.phase-card.completed { border-color: rgba(46,107,62,0.4); background: rgba(46,107,62,0.06); }
+.phase-card.active-phase { border-color: var(--gold); box-shadow: 0 0 20px rgba(184,150,62,0.1); }
+.phase-num {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.25rem;
+}
+.phase-title {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--ivory);
+  margin-bottom: 0.5rem;
+}
+.phase-desc {
+  font-family: var(--font-text);
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+/* ═══════════════════════════════════════
+   TEORIA — NOTAS, ESCALAS, TONALIDADE
+   ═══════════════════════════════════════ */
+.theory-tabs {
+  display: flex;
+  border-bottom: 1px solid rgba(184,150,62,0.2);
+  margin-bottom: 2rem;
+  gap: 0;
+}
+.theory-tab {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  letter-spacing: 0.05em;
+  padding: 0.75rem 1.5rem;
+  cursor: pointer;
+  color: var(--ink-soft);
+  border-bottom: 2px solid transparent;
+  transition: var(--transition);
+  background: transparent;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+}
+.theory-tab:hover { color: var(--ivory); }
+.theory-tab.active { color: var(--gold-light); border-bottom-color: var(--gold); }
+
+.theory-panel { display: none; }
+.theory-panel.active { display: block; animation: fadeIn 0.3s ease; }
+
+/* Keyboard visual */
+.piano-wrap {
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(184,150,62,0.2);
+  padding: 1.5rem;
+  margin: 1rem 0;
+  text-align: center;
+}
+.piano-keys {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  margin-bottom: 1rem;
+}
+.key {
+  width: 38px;
+  height: 110px;
+  background: var(--ivory);
+  border: 1px solid rgba(0,0,0,0.3);
+  border-radius: 0 0 3px 3px;
+  cursor: pointer;
+  transition: background 0.15s;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 6px;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  color: var(--charcoal);
+  font-weight: 600;
+  position: relative;
+}
+.key:hover { background: var(--gold-pale); }
+.key.highlighted { background: var(--gold); color: var(--charcoal); }
+.key.tonica { background: var(--bordeaux); color: var(--ivory); }
+
+/* Scale display */
+.scale-display {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+.note-pill {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid rgba(184,150,62,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ivory-deep);
+  transition: var(--transition);
+  cursor: pointer;
+}
+.note-pill.active-note { border-color: var(--gold); color: var(--gold); background: rgba(184,150,62,0.1); }
+.note-pill.tonica-note { border-color: var(--bordeaux-light); color: #D4829A; background: rgba(107,30,46,0.15); }
+.interval-arrow {
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.05em;
+}
+
+/* Cello neck diagram */
+.cello-neck {
+  background: rgba(0,0,0,0.4);
+  border: 1px solid rgba(184,150,62,0.2);
+  padding: 1.5rem;
+  margin: 1rem 0;
+}
+.strings-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.string-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.string-name {
+  width: 30px;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--gold);
+  text-align: right;
+}
+.string-line {
+  flex: 1;
+  height: 28px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+.string-fret-note {
+  flex: 1;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  border-right: 1px solid rgba(184,150,62,0.1);
+  padding: 4px 0;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.string-fret-note:last-child { border-right: none; }
+.string-fret-note:hover { color: var(--gold); background: rgba(184,150,62,0.1); }
+.string-fret-note.in-scale { color: var(--gold-light); background: rgba(184,150,62,0.08); }
+.string-fret-note.is-tonica { color: var(--ivory); background: var(--bordeaux); }
+
+/* ═══════════════════════════════════════
+   TUNER — AFINADOR CROMÁTICO
+   ═══════════════════════════════════════ */
+.tuner-display {
+  background: rgba(0,0,0,0.6);
+  border: 1px solid rgba(184,150,62,0.3);
+  padding: 2.5rem;
+  text-align: center;
+  margin-bottom: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.tuner-display::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1px;
+  height: 40px;
+  background: var(--gold);
+  opacity: 0.3;
+}
+
+.tuner-note {
+  font-family: var(--font-display);
+  font-size: 5rem;
+  font-weight: 700;
+  color: var(--ivory);
+  line-height: 1;
+  transition: color 0.2s;
+}
+.tuner-note.in-tune { color: #7BC49A; }
+.tuner-note.sharp { color: #D4829A; }
+.tuner-note.flat { color: #7BAFC4; }
+
+.tuner-cents {
+  font-family: var(--font-body);
+  font-size: 1.2rem;
+  color: var(--ink-soft);
+  margin-top: 0.5rem;
+  font-style: italic;
+}
+
+.tuner-needle-wrap {
+  position: relative;
+  height: 80px;
+  margin: 1rem 0;
+}
+.tuner-scale-line {
+  position: absolute;
+  bottom: 0;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  background: rgba(255,255,255,0.1);
+}
+.tuner-center-mark {
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  height: 12px;
+  background: var(--gold);
+}
+.tuner-needle {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 2px;
+  height: 70px;
+  background: linear-gradient(to top, var(--gold), rgba(184,150,62,0));
+  transform-origin: bottom center;
+  transform: rotate(0deg);
+  transition: transform 0.15s cubic-bezier(0.4,0,0.2,1);
+}
+.tuner-tick {
+  position: absolute;
+  bottom: -3px;
+  width: 1px;
+  height: 8px;
+  background: rgba(255,255,255,0.2);
+}
+.tuner-freq {
+  font-family: 'Courier New', monospace;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.1em;
+}
+
+.open-strings-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.open-string-btn {
+  background: rgba(184,150,62,0.06);
+  border: 1px solid rgba(184,150,62,0.2);
+  padding: 1rem;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: var(--font-display);
+}
+.open-string-btn:hover { border-color: var(--gold); background: rgba(184,150,62,0.12); }
+.open-string-btn .s-name { font-size: 1.5rem; font-weight: 700; color: var(--gold); display: block; }
+.open-string-btn .s-note { font-size: 0.75rem; color: var(--ink-soft); letter-spacing: 0.1em; text-transform: uppercase; }
+
+/* ═══════════════════════════════════════
+   ESCALA + METRÔNOMO
+   ═══════════════════════════════════════ */
+.scale-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.select-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.select-label {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+select, input[type=range] {
+  background: rgba(0,0,0,0.4);
+  border: 1px solid rgba(184,150,62,0.2);
+  color: var(--ivory);
+  padding: 0.6rem 0.75rem;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  appearance: none;
+  cursor: pointer;
+  width: 100%;
+}
+select:focus { outline: none; border-color: var(--gold); }
+option { background: #1A1410; }
+
+.metronome-display {
+  background: rgba(0,0,0,0.5);
+  border: 1px solid rgba(184,150,62,0.2);
+  padding: 1.5rem;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+.metro-bpm {
+  font-family: var(--font-display);
+  font-size: 3.5rem;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1;
+}
+.metro-beat-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.metro-beat {
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgba(184,150,62,0.3);
+  border-radius: 50%;
+  transition: background 0.08s;
+}
+.metro-beat.active { background: var(--gold); box-shadow: 0 0 8px rgba(184,150,62,0.6); }
+
+.bpm-slider { width: 100%; margin: 0.75rem 0; }
+input[type=range] {
+  padding: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(184,150,62,0.15);
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--gold);
+  cursor: pointer;
+}
+
+.scale-notes-row {
+  display: flex;
+  gap: 0.4rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+.scale-note-block {
+  width: 52px;
+  height: 52px;
+  border: 1px solid rgba(184,150,62,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  transition: var(--transition);
+}
+.scale-note-block.current { border-color: var(--gold); color: var(--gold); background: rgba(184,150,62,0.15); transform: scale(1.1); }
+.scale-note-block.played { border-color: rgba(46,107,62,0.5); color: #7BC49A; background: rgba(46,107,62,0.1); }
+.scale-note-block.tonica { border-color: var(--bordeaux-light); color: #D4829A; }
+
+/* ═══════════════════════════════════════
+   GRAVAÇÃO
+   ═══════════════════════════════════════ */
+.recorder-area {
+  background: rgba(0,0,0,0.4);
+  border: 1px solid rgba(184,150,62,0.15);
+  padding: 2rem;
+  text-align: center;
+}
+.rec-indicator {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--bordeaux);
+  display: inline-block;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+}
+.rec-indicator.recording { animation: pulse-rec 1s ease-in-out infinite; background: #D4829A; }
+@keyframes pulse-rec { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.waveform-canvas {
+  width: 100%;
+  height: 80px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(184,150,62,0.1);
+  display: block;
+  margin: 1rem 0;
+}
+
+.comparison-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.comp-box {
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(184,150,62,0.1);
+  padding: 1rem;
+  text-align: center;
+}
+.comp-label {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 0.5rem;
+}
+
+/* ═══════════════════════════════════════
+   EAR TRAINING
+   ═══════════════════════════════════════ */
+.ear-phase-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+.ear-phase-btn {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  transition: var(--transition);
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(184,150,62,0.2);
+  color: var(--ink-soft);
+}
+.ear-phase-btn:hover { color: var(--ivory); border-color: rgba(184,150,62,0.4); }
+.ear-phase-btn.active { background: rgba(184,150,62,0.12); border-color: var(--gold); color: var(--gold-light); }
+
+.interval-exercise {
+  background: rgba(0,0,0,0.4);
+  border: 1px solid rgba(184,150,62,0.15);
+  padding: 2rem;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+.play-btn-big {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  background: transparent;
+  color: var(--gold);
+  font-size: 2rem;
+  cursor: pointer;
+  transition: var(--transition);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.play-btn-big:hover { background: rgba(184,150,62,0.15); }
+
+.answer-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+.answer-btn {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  padding: 0.75rem;
+  border: 1px solid rgba(184,150,62,0.2);
+  background: rgba(0,0,0,0.3);
+  color: var(--ivory-deep);
+  cursor: pointer;
+  transition: var(--transition);
+  text-align: center;
+}
+.answer-btn:hover { border-color: var(--gold); color: var(--gold); }
+.answer-btn.correct { border-color: #7BC49A; background: rgba(46,107,62,0.15); color: #7BC49A; }
+.answer-btn.wrong { border-color: var(--bordeaux-light); background: rgba(107,30,46,0.15); color: #D4829A; }
+
+.score-display {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  margin: 1rem 0;
+}
+.score-item { text-align: center; }
+.score-num { font-family: var(--font-display); font-size: 2rem; font-weight: 700; }
+.score-num.correct { color: #7BC49A; }
+.score-num.wrong { color: #D4829A; }
+
+/* ═══════════════════════════════════════
+   RITMO
+   ═══════════════════════════════════════ */
+.rhythm-pad {
+  width: 100%;
+  height: 120px;
+  background: rgba(0,0,0,0.5);
+  border: 2px solid rgba(184,150,62,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.1em;
+  transition: border-color 0.1s;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.rhythm-pad:active, .rhythm-pad.hit { border-color: var(--gold); background: rgba(184,150,62,0.06); }
+
+.beat-grid {
+  display: flex;
+  gap: 0.3rem;
+  margin: 1rem 0;
+  align-items: center;
+  justify-content: center;
+}
+.beat-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(184,150,62,0.3);
+  transition: background 0.08s, transform 0.08s;
+}
+.beat-dot.on { background: var(--gold); transform: scale(1.3); }
+.beat-dot.accent { border-color: var(--gold); }
+
+/* ═══════════════════════════════════════
+   DOTZAUER
+   ═══════════════════════════════════════ */
+.study-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.study-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.25rem;
+  border: 1px solid rgba(184,150,62,0.1);
+  background: rgba(0,0,0,0.2);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.study-item:hover { border-color: rgba(184,150,62,0.3); background: rgba(184,150,62,0.05); }
+.study-item.completed { border-color: rgba(46,107,62,0.3); }
+.study-item.current-study { border-color: var(--gold); background: rgba(184,150,62,0.08); }
+.study-num {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--gold);
+  min-width: 2.5rem;
+}
+.study-info { flex: 1; }
+.study-name { font-family: var(--font-body); font-size: 1rem; color: var(--ivory); }
+.study-focus { font-family: var(--font-text); font-size: 0.85rem; color: var(--ink-soft); font-style: italic; }
+.study-status { font-size: 1.1rem; }
+
+/* ═══════════════════════════════════════
+   ARCO E SONORIDADE
+   ═══════════════════════════════════════ */
+.bow-factors {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.factor-card {
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(184,150,62,0.15);
+  padding: 1.25rem;
+  text-align: center;
+  transition: var(--transition);
+}
+.factor-card:hover { border-color: var(--gold); }
+.factor-icon { font-size: 2rem; margin-bottom: 0.5rem; display: block; }
+.factor-name { font-family: var(--font-display); font-size: 0.9rem; font-weight: 600; color: var(--gold-light); margin-bottom: 0.25rem; }
+.factor-desc { font-family: var(--font-text); font-size: 0.85rem; color: var(--ink-soft); line-height: 1.5; }
+
+.checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid rgba(184,150,62,0.06);
+  cursor: pointer;
+}
+.checklist-item:hover .check-box { border-color: var(--gold); }
+.check-box {
+  width: 20px;
+  height: 20px;
+  border: 1px solid rgba(184,150,62,0.3);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+  font-size: 0.8rem;
+}
+.check-box.checked { background: rgba(46,107,62,0.2); border-color: #7BC49A; color: #7BC49A; }
+.check-text { font-family: var(--font-text); font-size: 0.95rem; color: var(--ivory-deep); line-height: 1.4; }
+.check-text.done { color: var(--ink-soft); text-decoration: line-through; }
+
+/* ═══════════════════════════════════════
+   PROGRESSO GERAL
+   ═══════════════════════════════════════ */
+.trophy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.trophy-item {
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(184,150,62,0.1);
+  padding: 1rem;
+  text-align: center;
+  transition: var(--transition);
+}
+.trophy-item.earned { border-color: rgba(184,150,62,0.4); background: rgba(184,150,62,0.06); }
+.trophy-icon { font-size: 2rem; display: block; margin-bottom: 0.4rem; filter: grayscale(1); opacity: 0.3; }
+.trophy-item.earned .trophy-icon { filter: none; opacity: 1; }
+.trophy-name { font-family: var(--font-body); font-size: 0.75rem; color: var(--ink-soft); line-height: 1.3; }
+.trophy-item.earned .trophy-name { color: var(--gold-light); }
+
+/* ═══════════════════════════════════════
+   MISC
+   ═══════════════════════════════════════ */
+.info-label {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 0.4rem;
+  display: block;
+}
+
+.session-timer {
+  font-family: 'Courier New', monospace;
+  font-size: 2rem;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+  text-align: center;
+  padding: 1rem;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid rgba(184,150,62,0.15);
+  margin-bottom: 1rem;
+}
+
+.difficulty-bar {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+.diff-pip {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(184,150,62,0.2);
+}
+.diff-pip.filled { background: var(--gold); }
+
+@media (max-width: 768px) {
+  #app { grid-template-columns: 1fr; }
+  nav#sidebar { display: none; }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .bow-factors { grid-template-columns: 1fr; }
+  .open-strings-grid { grid-template-columns: repeat(2, 1fr); }
+  .scale-selector { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-ornament">🎻</div>
+  <h1 class="splash-title"><em>Arco</em> & Nota</h1>
+  <p class="splash-subtitle">Alfabetização Musical · Violoncelo</p>
+  <div class="splash-divider"></div>
+  <p style="font-family:var(--font-text);color:var(--ink-soft);font-style:italic;margin-bottom:2rem;font-size:1rem;">
+    "A música não é pra poucos — é para quem pratica."
+  </p>
+  <button class="splash-btn" onclick="enterApp()"><span>Entrar no Estúdio</span></button>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <header>
+    <div class="header-brand">
+      <span class="brand-icon">🎻</span>
+      <span><em>Arco</em> & Nota</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:1.5rem;">
+      <span class="header-phase" id="header-phase">Fase 1 — Fundamentos</span>
+      <div style="text-align:right;">
+        <div style="font-family:var(--font-display);font-size:0.85rem;color:var(--gold);" id="header-streak">🔥 0 dias</div>
+        <div style="font-family:var(--font-body);font-size:0.7rem;color:var(--ink-soft);letter-spacing:0.1em;">sequência</div>
+      </div>
+    </div>
+  </header>
+
+  <nav id="sidebar">
+    <div class="nav-section-label">Início</div>
+    <div class="nav-item active" onclick="showPage('dashboard')">
+      <span class="nav-icon">🎼</span> Painel
+    </div>
+
+    <div class="nav-section-label">Teoria</div>
+    <div class="nav-item" onclick="showPage('teoria')">
+      <span class="nav-icon">📖</span> Notas & Escalas
+    </div>
+    <div class="nav-item" onclick="showPage('tonalidade')">
+      <span class="nav-icon">🎵</span> Tonalidade & Tônica
+    </div>
+    <div class="nav-item" onclick="showPage('ritmo')">
+      <span class="nav-icon">🥁</span> Ritmo
+    </div>
+
+    <div class="nav-section-label">Técnica</div>
+    <div class="nav-item" onclick="showPage('arco')">
+      <span class="nav-icon">🪶</span> Arco & Sonoridade
+    </div>
+    <div class="nav-item" onclick="showPage('afinacao')">
+      <span class="nav-icon">🎯</span> Afinador Cromático
+    </div>
+
+    <div class="nav-section-label">Prática</div>
+    <div class="nav-item" onclick="showPage('escalas')">
+      <span class="nav-icon">📐</span> Escalas + Metrônomo
+    </div>
+    <div class="nav-item" onclick="showPage('gravacao')">
+      <span class="nav-icon">🎙️</span> Gravação & Análise
+    </div>
+    <div class="nav-item" onclick="showPage('eartraining')">
+      <span class="nav-icon">👂</span> Ear Training
+    </div>
+    <div class="nav-item" onclick="showPage('dotzauer')">
+      <span class="nav-icon">📜</span> Método Dotzauer
+    </div>
+
+    <div class="nav-section-label">Conquistas</div>
+    <div class="nav-item" onclick="showPage('progresso')">
+      <span class="nav-icon">🏆</span> Progresso
+    </div>
+  </nav>
+
+  <main id="content">
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <div class="page active" id="page-dashboard">
+      <div class="dashboard-hero">
+        <div class="dashboard-hero-title">Bem-vindo ao seu estúdio</div>
+        <div class="dashboard-hero-sub">30 minutos de prática consistente transformam músicos</div>
+        <div class="stat-row">
+          <div class="stat-item">
+            <span class="stat-num" id="stat-days">0</span>
+            <span class="stat-label">Dias Praticados</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num" id="stat-minutes">0</span>
+            <span class="stat-label">Minutos Totais</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num" id="stat-exercises">0</span>
+            <span class="stat-label">Exercícios Feitos</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num" id="stat-dotzauer">0</span>
+            <span class="stat-label">Estudos Dotzauer</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="session-timer" id="session-timer">00:00</div>
+      <div style="display:flex;gap:0.75rem;margin-bottom:2rem;">
+        <button class="btn btn-primary" id="session-btn" onclick="toggleSession()">▶ Iniciar Sessão de Hoje</button>
+        <button class="btn btn-outline" onclick="showPage('escalas')">🎯 Ir para Escalas</button>
+      </div>
+
+      <div style="margin-bottom:1.5rem;">
+        <div class="card-title" style="margin-bottom:1rem;">🗺️ Seu plano — 30 minutos por dia</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.75rem;">
+          <div class="card" style="border-left:3px solid var(--gold);">
+            <div class="card-title">① 5 min</div>
+            <div class="card-body">Aquecimento de arco — cordas soltas, foco na sonoridade</div>
+            <button class="btn btn-outline" style="margin-top:0.75rem;font-size:0.8rem;" onclick="showPage('arco')">Abrir →</button>
+          </div>
+          <div class="card" style="border-left:3px solid var(--gold);">
+            <div class="card-title">② 7 min</div>
+            <div class="card-body">Escalas com afinador — foco na afinação nota a nota</div>
+            <button class="btn btn-outline" style="margin-top:0.75rem;font-size:0.8rem;" onclick="showPage('escalas')">Abrir →</button>
+          </div>
+          <div class="card" style="border-left:3px solid var(--gold);">
+            <div class="card-title">③ 13 min</div>
+            <div class="card-body">Dotzauer — leitura de partitura e técnica progressiva</div>
+            <button class="btn btn-outline" style="margin-top:0.75rem;font-size:0.8rem;" onclick="showPage('dotzauer')">Abrir →</button>
+          </div>
+          <div class="card" style="border-left:3px solid var(--gold);">
+            <div class="card-title">④ 5 min</div>
+            <div class="card-body">Ear Training — tônica e melodias dos louvores ICM</div>
+            <button class="btn btn-outline" style="margin-top:0.75rem;font-size:0.8rem;" onclick="showPage('eartraining')">Abrir →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-title" style="margin-bottom:1rem;">📍 Fases de Progressão</div>
+      <div class="grid-3">
+        <div class="phase-card active-phase" onclick="showPage('escalas')">
+          <div class="phase-num">Fase 1 · Meses 1–2</div>
+          <div class="phase-title">Fundamentos</div>
+          <div class="phase-desc">Arco, afinação e Dotzauer 1–5. Som cheio nas cordas soltas.</div>
+          <div class="progress-bar-wrap" style="margin-top:0.75rem;">
+            <div class="progress-bar-fill" id="phase1-bar" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="phase-card" onclick="showPage('eartraining')">
+          <div class="phase-num">Fase 2 · Meses 3–4</div>
+          <div class="phase-title">Consolidação</div>
+          <div class="phase-desc">Dotzauer 6–10 e ear training. Encontrar a tônica de qualquer louvor.</div>
+          <div class="progress-bar-wrap" style="margin-top:0.75rem;">
+            <div class="progress-bar-fill" id="phase2-bar" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="phase-card">
+          <div class="phase-num">Fase 3 · Mês 5+</div>
+          <div class="phase-title">Vibrato & Independência</div>
+          <div class="phase-desc">Dotzauer 11–20, vibrato e melodias de ouvido completas.</div>
+          <div class="progress-bar-wrap" style="margin-top:0.75rem;">
+            <div class="progress-bar-fill" id="phase3-bar" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ TEORIA: NOTAS & ESCALAS ═══ -->
+    <div class="page" id="page-teoria">
+      <h1 class="page-title"><em>Notas</em> & Escalas</h1>
+      <p class="page-subtitle">A família de sons que governa toda música</p>
+
+      <div class="theory-tabs">
+        <button class="theory-tab active" onclick="theoryTab(this,'tab-notas')">As 7 Notas</button>
+        <button class="theory-tab" onclick="theoryTab(this,'tab-maior')">Escala Maior</button>
+        <button class="theory-tab" onclick="theoryTab(this,'tab-menor')">Escala Menor</button>
+        <button class="theory-tab" onclick="theoryTab(this,'tab-violoncelo')">No Violoncelo</button>
+      </div>
+
+      <div class="theory-panel active" id="tab-notas">
+        <div class="card">
+          <div class="card-title">🎵 As 7 notas musicais</div>
+          <div class="card-body">
+            Toda música ocidental é construída com apenas <strong style="color:var(--gold-light)">7 notas</strong>. Depois do Si, a sequência recomeça num Dó mais agudo. Esse ciclo se repete por toda a extensão do instrumento.
+          </div>
+        </div>
+        <div class="piano-wrap">
+          <div class="piano-keys" id="piano-keys">
+            <div class="key" data-note="Dó" onclick="playNote('C4',this)"><span>Dó</span></div>
+            <div class="key" data-note="Ré" onclick="playNote('D4',this)"><span>Ré</span></div>
+            <div class="key" data-note="Mi" onclick="playNote('E4',this)"><span>Mi</span></div>
+            <div class="key" data-note="Fá" onclick="playNote('F4',this)"><span>Fá</span></div>
+            <div class="key" data-note="Sol" onclick="playNote('G4',this)"><span>Sol</span></div>
+            <div class="key" data-note="Lá" onclick="playNote('A4',this)"><span>Lá</span></div>
+            <div class="key" data-note="Si" onclick="playNote('B4',this)"><span>Si</span></div>
+            <div class="key" data-note="Dó" onclick="playNote('C5',this)"><span>Dó'</span></div>
+          </div>
+          <div style="font-family:var(--font-text);font-size:0.9rem;color:var(--ink-soft);font-style:italic;">
+            Clique em cada nota para ouvir — perceba como o último Dó soa igual ao primeiro, mas mais agudo
+          </div>
+        </div>
+        <div class="tip-box">
+          <strong>Exercício prático:</strong> No violoncelo, toque a escala de Dó maior que você já conhece e fale o nome de cada nota em voz alta. Conecte o nome, o dedo e o som.
+        </div>
+      </div>
+
+      <div class="theory-panel" id="tab-maior">
+        <div class="card">
+          <div class="card-title">☀️ Escala Maior — o clima da alegria</div>
+          <div class="card-body">
+            A escala maior tem uma sonoridade que você reconhece como "alegre", "ascendente", "esperançosa". A maioria dos louvores da ICM — Como Não Entoar Meu Louvor, Meu Deus Vence a Batalha, Venho Senhor — usa escala maior.
+          </div>
+        </div>
+        <div style="margin:1rem 0;">
+          <span class="info-label">Selecione a tônica</span>
+          <select onchange="showScale(this.value,'maior')" style="width:auto;min-width:120px;">
+            <option value="C">Dó</option>
+            <option value="D">Ré</option>
+            <option value="E">Mi</option>
+            <option value="F">Fá</option>
+            <option value="G">Sol</option>
+            <option value="A">Lá</option>
+            <option value="B">Si</option>
+          </select>
+        </div>
+        <div class="scale-display" id="scale-maior-display"></div>
+        <div class="tip-box">
+          <strong>Padrão de distâncias (Tom/Semitom):</strong><br>
+          T – T – S – T – T – T – S<br>
+          <em style="color:var(--ink-soft)">Tom = 2 casas de distância · Semitom = 1 casa de distância · O padrão é sempre o mesmo, independente da tônica.</em>
+        </div>
+        <button class="btn btn-primary" onclick="playScaleMajor()">▶ Ouvir escala maior</button>
+      </div>
+
+      <div class="theory-panel" id="tab-menor">
+        <div class="card">
+          <div class="card-title">🌙 Escala Menor — o clima da introspecção</div>
+          <div class="card-body">
+            A escala menor soa mais sombria, solene, introspectiva. Louvores como "Nesta Hora de Clamor" e "O Pastor de Israel" têm trechos com esse clima. Saber distinguir maior de menor é o primeiro grande passo do ear training.
+          </div>
+        </div>
+        <div style="margin:1rem 0;">
+          <span class="info-label">Selecione a tônica</span>
+          <select onchange="showScale(this.value,'menor')" style="width:auto;min-width:120px;">
+            <option value="A">Lá</option>
+            <option value="B">Si</option>
+            <option value="C">Dó</option>
+            <option value="D">Ré</option>
+            <option value="E">Mi</option>
+            <option value="F">Fá</option>
+            <option value="G">Sol</option>
+          </select>
+        </div>
+        <div class="scale-display" id="scale-menor-display"></div>
+        <div class="tip-box">
+          <strong>Padrão de distâncias:</strong><br>
+          T – S – T – T – S – T – T<br>
+          <em style="color:var(--ink-soft)">Compare: coloque um louvor e pergunte — esse começo soa como a escala maior ou a menor?</em>
+        </div>
+        <div style="display:flex;gap:0.75rem;margin-top:1rem;">
+          <button class="btn btn-primary" onclick="playScaleMinor()">▶ Ouvir escala menor</button>
+          <button class="btn btn-outline" onclick="playScaleMajor();setTimeout(playScaleMinor,2000)">🔀 Comparar as duas</button>
+        </div>
+      </div>
+
+      <div class="theory-panel" id="tab-violoncelo">
+        <div class="card">
+          <div class="card-title">🎻 Notas no violoncelo — 1ª posição</div>
+          <div class="card-body">
+            O diagrama abaixo mostra as notas de cada corda na 1ª posição (os 4 primeiros dedos). As notas destacadas pertencem à escala selecionada.
+          </div>
+        </div>
+        <div style="margin:1rem 0;display:flex;gap:1rem;flex-wrap:wrap;">
+          <div class="select-field" style="flex:1;min-width:120px;">
+            <span class="select-label">Tônica</span>
+            <select onchange="updateNeck()" id="neck-root">
+              <option value="C">Dó</option><option value="D">Ré</option><option value="E">Mi</option>
+              <option value="F">Fá</option><option value="G">Sol</option><option value="A">Lá</option><option value="B">Si</option>
+            </select>
+          </div>
+          <div class="select-field" style="flex:1;min-width:120px;">
+            <span class="select-label">Tipo</span>
+            <select onchange="updateNeck()" id="neck-type">
+              <option value="maior">Maior</option>
+              <option value="menor">Menor</option>
+            </select>
+          </div>
+        </div>
+        <div class="cello-neck" id="cello-neck-diagram"></div>
+        <div style="display:flex;gap:1rem;margin-top:0.75rem;font-family:var(--font-text);font-size:0.85rem;color:var(--ink-soft);">
+          <span>● = Corda solta</span>
+          <span><span style="color:var(--gold)">■</span> = Na escala</span>
+          <span><span style="color:#D4829A">■</span> = Tônica</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ TONALIDADE & TÔNICA ═══ -->
+    <div class="page" id="page-tonalidade">
+      <h1 class="page-title"><em>Tonalidade</em> & Tônica</h1>
+      <p class="page-subtitle">Como encontrar a nota "casa" de qualquer música</p>
+
+      <div class="card">
+        <div class="card-title">🏠 O que é a tônica?</div>
+        <div class="card-body">
+          Em toda música existe uma nota que soa como "fim", como "chegou em casa". É a nota onde a música quer pousar. Chamamos de <strong style="color:var(--gold-light)">tônica</strong>. Encontrar a tônica é o primeiro passo para tocar de ouvido.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🗺️ O que é tonalidade?</div>
+        <div class="card-body">
+          Tonalidade é o grupo de 7 notas que uma música usa, junto com a nota casa (tônica). "Dó maior" significa: grupo das notas naturais, com Dó como centro. Você não precisa saber o nome — precisa ouvir e encontrar a nota casa.
+        </div>
+      </div>
+
+      <div class="ornament-line">✦</div>
+
+      <div class="card-title" style="margin-bottom:1rem;">🎯 Exercício: Caça à Tônica</div>
+      <div class="card" style="background:rgba(0,0,0,0.3);">
+        <div class="card-body" style="line-height:2;">
+          <strong style="color:var(--gold-light)">Passo 1 —</strong> Coloque um louvor tocando (sugestão: "Como Não Entoar Meu Louvor")<br>
+          <strong style="color:var(--gold-light)">Passo 2 —</strong> Pegue o violoncelo e toque notas na 1ª posição, uma de cada vez<br>
+          <strong style="color:var(--gold-light)">Passo 3 —</strong> Procure a nota que soa "em casa" quando a música termina uma frase<br>
+          <strong style="color:var(--gold-light)">Passo 4 —</strong> Quando encontrar, fique nela. Toque junto com a música por 30 segundos<br>
+          <strong style="color:var(--gold-light)">Passo 5 —</strong> Essa é a tônica. A partir dela, toque as 6 notas vizinhas subindo — esse é o grupo da música
+        </div>
+      </div>
+
+      <div class="ornament-line">✦</div>
+
+      <div class="card-title" style="margin-bottom:1rem;">🎮 Treinamento: Maior ou Menor?</div>
+      <div class="interval-exercise">
+        <div style="font-family:var(--font-body);font-size:1rem;color:var(--ink-soft);margin-bottom:1.5rem;font-style:italic;">
+          Ouça o trecho e identifique: o clima é maior (alegre) ou menor (sombrio)?
+        </div>
+        <button class="play-btn-big" onclick="playMajorMinorGame()">▶</button>
+        <div id="mm-feedback" style="height:2rem;margin-top:1rem;font-family:var(--font-display);font-size:1.1rem;"></div>
+        <div class="answer-options" style="max-width:300px;margin:1rem auto 0;">
+          <button class="answer-btn" onclick="answerMajorMinor('maior')">☀️ Maior</button>
+          <button class="answer-btn" onclick="answerMajorMinor('menor')">🌙 Menor</button>
+        </div>
+        <div class="score-display" style="margin-top:1.5rem;">
+          <div class="score-item"><span class="score-num correct" id="mm-correct">0</span><div style="font-family:var(--font-body);font-size:0.75rem;color:var(--ink-soft);letter-spacing:0.1em;text-transform:uppercase;">Corretas</div></div>
+          <div class="score-item"><span class="score-num wrong" id="mm-wrong">0</span><div style="font-family:var(--font-body);font-size:0.75rem;color:var(--ink-soft);letter-spacing:0.1em;text-transform:uppercase;">Erradas</div></div>
+        </div>
+      </div>
+
+      <div class="tip-box" style="margin-top:1.5rem;">
+        <strong>Louvores ICM para praticar:</strong><br>
+        <strong style="color:#7BC49A">Maior:</strong> Como Não Entoar Meu Louvor · Meu Deus Vence a Batalha · Venho Senhor Minha Vida Oferecer<br>
+        <strong style="color:#D4829A">Menor:</strong> Nesta Hora de Clamor · O Pastor de Israel · Além do Véu
+      </div>
+    </div>
+
+    <!-- ═══ RITMO ═══ -->
+    <div class="page" id="page-ritmo">
+      <h1 class="page-title"><em>Ritmo</em></h1>
+      <p class="page-subtitle">O pulso que organiza o tempo musical</p>
+
+      <div class="card">
+        <div class="card-title">💓 O que é pulso?</div>
+        <div class="card-body">
+          O pulso é a batida regular que sustenta toda música — como o coração. A melodia dança em cima do pulso, com notas mais longas e mais curtas. Antes de tocar qualquer coisa de ouvido ou por partitura, é preciso sentir o pulso.
+        </div>
+      </div>
+
+      <div class="card-title" style="margin:1.5rem 0 0.75rem;">🥁 Pad de Ritmo — Bata no pulso</div>
+      <div class="rhythm-pad" id="rhythm-pad" onmousedown="rhythmHit()" ontouchstart="rhythmHit()">
+        Toque aqui no ritmo da música
+      </div>
+      <div class="beat-grid" id="beat-grid"></div>
+      <div style="text-align:center;margin-top:0.5rem;">
+        <span style="font-family:var(--font-body);font-size:0.9rem;color:var(--ink-soft);">BPM detectado: </span>
+        <span id="detected-bpm" style="font-family:var(--font-display);font-size:1.2rem;color:var(--gold);">—</span>
+      </div>
+
+      <div class="ornament-line">✦</div>
+
+      <div class="card-title" style="margin-bottom:1rem;">📏 Figuras Rítmicas</div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Semibreve = 4 tempos</div>
+          <div class="card-body" style="letter-spacing:0.3em;font-size:1.3rem;">— — — —</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Mínima = 2 tempos</div>
+          <div class="card-body" style="letter-spacing:0.3em;font-size:1.3rem;">— — · — —</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Semínima = 1 tempo ♩</div>
+          <div class="card-body" style="letter-spacing:0.2em;font-size:1.1rem;">• • • •</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Colcheia = ½ tempo ♪</div>
+          <div class="card-body" style="letter-spacing:0.1em;font-size:1rem;">·· ·· ·· ··</div>
+        </div>
+      </div>
+
+      <div class="tip-box" style="margin-top:1.5rem;">
+        <strong>Exercício prático:</strong> Coloque qualquer louvor da ICM e bata palmas no pulso (a batida principal). Depois bata no ritmo da melodia — perceba que a melodia varia em cima do pulso fixo. Essa diferença é a base de todo ritmo musical.
+      </div>
+    </div>
+
+    <!-- ═══ ARCO & SONORIDADE ═══ -->
+    <div class="page" id="page-arco">
+      <h1 class="page-title">Arco & <em>Sonoridade</em></h1>
+      <p class="page-subtitle">Os 3 fatores que constroem um bom som</p>
+
+      <div class="bow-factors">
+        <div class="factor-card">
+          <span class="factor-icon">⚡</span>
+          <div class="factor-name">Velocidade do Arco</div>
+          <div class="factor-desc">Arco rápido = som brilhante e forte. Arco lento = som escuro e suave. A velocidade é a variável mais importante.</div>
+        </div>
+        <div class="factor-card">
+          <span class="factor-icon">⚖️</span>
+          <div class="factor-name">Peso (não pressão)</div>
+          <div class="factor-desc">O braço cai no arco por gravidade. Peso natural = som cheio. Pressão forçada = som fino e raspado.</div>
+        </div>
+        <div class="factor-card">
+          <span class="factor-icon">📍</span>
+          <div class="factor-name">Ponto de Contato</div>
+          <div class="factor-desc">Perto do cavalete = brilhante e focado. Perto da escala = suave e aberto. O meio é o ponto de partida.</div>
+        </div>
+      </div>
+
+      <div class="ornament-line">✦</div>
+
+      <div class="card-title" style="margin-bottom:1rem;">✅ Checklist de Aquecimento (5 min)</div>
+      <div class="card">
+        <div id="bow-checklist">
+          <div class="checklist-item" onclick="toggleCheck(this)">
+            <div class="check-box">✓</div>
+            <div class="check-text">Arco na corda Ré, no meio (entre cavalete e escala)</div>
+          </div>
+          <div class="checklist-item" onclick="toggleCheck(this)">
+            <div class="check-box">✓</div>
+            <div class="check-text">Puxar o arco devagar, do talão até a ponta, sem apertar</div>
+          </div>
+          <div class="checklist-item" onclick="toggleCheck(this)">
+            <div class="check-box">✓</div>
+            <div class="check-text">Som cheio e consistente do talão à ponta? (se raspou: alivie e acelere)</div>
+          </div>
+          <div class="checklist-item" onclick="toggleCheck(this)">
+            <div class="check-box">✓</div>
+            <div class="check-text">Arco paralelo ao cavalete (confirmar com espelho ou vídeo)</div>
+          </div>
+          <div class="checklist-item" onclick="toggleCheck(this)">
+            <div class="check-box">✓</div>
+            <div class="check-text">Cotovelo direito na altura da corda que estou tocando</div>
+          </div>
+          <div class="checklist-item" onclick="toggleCheck(this)">
+            <div class="check-box">✓</div>
+            <div class="check-text">Repetir nas 4 cordas: Dó, Sol, Ré, Lá — détaché e legato</div>
+          </div>
+          <div class="checklist-item" onclick="toggleCheck(this)">
+            <div class="check-box">✓</div>
+            <div class="check-text">Estou respirando? (tensão na respiração = tensão no arco)</div>
+          </div>
+        </div>
+        <div style="margin-top:1rem;display:flex;gap:0.75rem;">
+          <button class="btn btn-outline" onclick="resetChecklist('bow-checklist')">Reiniciar</button>
+          <span id="bow-progress" style="align-self:center;font-family:var(--font-body);font-size:0.9rem;color:var(--ink-soft);"></span>
+        </div>
+      </div>
+
+      <div class="tip-box">
+        <strong>🪞 Use espelho ou grave um vídeo:</strong> O arco paralelo ao cavalete é difícil de sentir, mas fácil de ver. 30 segundos de gravação revelam mais que 30 minutos de prática sem feedback visual.
+      </div>
+    </div>
+
+    <!-- ═══ AFINADOR ═══ -->
+    <div class="page" id="page-afinacao">
+      <h1 class="page-title">Afinador <em>Cromático</em></h1>
+      <p class="page-subtitle">Eduque o ouvido com feedback visual em tempo real</p>
+
+      <div class="tip-box" style="margin-bottom:1.5rem;">
+        <strong>Como usar:</strong> Ative o microfone e toque seu violoncelo. O afinador detecta a nota e mostra se está alta, baixa ou afinada. Use em todas as sessões de escala.
+      </div>
+
+      <div class="open-strings-grid">
+        <div class="open-string-btn" onclick="setTargetNote('C2')"><span class="s-name">Dó</span><span class="s-note">Corda C · Grave</span></div>
+        <div class="open-string-btn" onclick="setTargetNote('G2')"><span class="s-name">Sol</span><span class="s-note">Corda G</span></div>
+        <div class="open-string-btn" onclick="setTargetNote('D3')"><span class="s-name">Ré</span><span class="s-note">Corda D</span></div>
+        <div class="open-string-btn" onclick="setTargetNote('A3')"><span class="s-name">Lá</span><span class="s-note">Corda A · Agudo</span></div>
+      </div>
+
+      <div class="tuner-display">
+        <div class="tuner-note" id="tuner-note">—</div>
+        <div class="tuner-cents" id="tuner-cents">Ative o microfone para começar</div>
+        <div class="tuner-needle-wrap">
+          <div id="tuner-ticks"></div>
+          <div class="tuner-scale-line"></div>
+          <div class="tuner-center-mark"></div>
+          <div class="tuner-needle" id="tuner-needle"></div>
+        </div>
+        <div class="tuner-freq" id="tuner-freq">— Hz</div>
+      </div>
+
+      <div style="display:flex;gap:0.75rem;margin-bottom:1.5rem;">
+        <button class="btn btn-primary" id="tuner-btn" onclick="toggleTuner()">🎤 Ativar Microfone</button>
+        <button class="btn btn-outline" onclick="showPage('escalas')">🎼 Ir para Escalas →</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📊 Como ler o afinador</div>
+        <div class="card-body" style="line-height:2;">
+          <span style="color:#7BC49A">■</span> <strong style="color:#7BC49A">Centro (0 cents) = Afinado ✓</strong><br>
+          <span style="color:#D4829A">■</span> <strong style="color:#D4829A">Agulha à direita = Nota alta — baixe o dedo ou ajuste</strong><br>
+          <span style="color:#7BAFC4">■</span> <strong style="color:#7BAFC4">Agulha à esquerda = Nota baixa — suba o dedo ou ajuste</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ ESCALAS + METRÔNOMO ═══ -->
+    <div class="page" id="page-escalas">
+      <h1 class="page-title">Escalas & <em>Metrônomo</em></h1>
+      <p class="page-subtitle">Prática estruturada com afinador e pulso</p>
+
+      <div class="scale-selector">
+        <div class="select-field">
+          <span class="select-label">Escala</span>
+          <select id="scale-root-sel" onchange="updateScalePractice()">
+            <option value="C">Dó maior</option>
+            <option value="G">Sol maior</option>
+            <option value="D">Ré maior</option>
+            <option value="A">Lá maior</option>
+            <option value="F">Fá maior</option>
+            <option value="Am">Lá menor</option>
+            <option value="Dm">Ré menor</option>
+            <option value="Em">Mi menor</option>
+          </select>
+        </div>
+        <div class="select-field">
+          <span class="select-label">Dificuldade</span>
+          <select id="scale-diff" onchange="updateScalePractice()">
+            <option value="1">① Dó maior — sem sustenidos</option>
+            <option value="2">② Sol maior — 1 sustenido</option>
+            <option value="3">③ Ré maior — 2 sustenidos</option>
+            <option value="4">④ Lá maior — 3 sustenidos</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" id="scale-practice-name">Dó Maior</div>
+        <div class="scale-notes-row" id="scale-practice-notes"></div>
+        <div style="display:flex;gap:0.5rem;align-items:center;margin-top:0.5rem;">
+          <span style="font-family:var(--font-text);font-size:0.85rem;color:var(--ink-soft);">Dificuldade:</span>
+          <div class="difficulty-bar" id="diff-bar"></div>
+        </div>
+      </div>
+
+      <div class="metronome-display">
+        <span class="info-label">Andamento</span>
+        <div class="metro-bpm" id="metro-bpm-display">60</div>
+        <div style="font-family:var(--font-body);font-size:0.8rem;color:var(--ink-soft);letter-spacing:0.1em;text-transform:uppercase;margin-top:0.25rem;">♩ = BPM</div>
+        <div class="metro-beat-row" id="metro-beats">
+          <div class="metro-beat"></div>
+          <div class="metro-beat"></div>
+          <div class="metro-beat"></div>
+          <div class="metro-beat"></div>
+        </div>
+        <input type="range" class="bpm-slider" min="30" max="120" value="60" id="bpm-slider" oninput="updateBPM(this.value)">
+        <div style="display:flex;justify-content:space-between;font-family:var(--font-text);font-size:0.75rem;color:var(--ink-soft);padding:0 0.5rem;">
+          <span>30 (muito lento)</span><span>60 (lento)</span><span>90</span><span>120</span>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:0.75rem;margin-bottom:1.5rem;flex-wrap:wrap;">
+        <button class="btn btn-primary" id="metro-btn" onclick="toggleMetronome()">▶ Iniciar Metrônomo</button>
+        <button class="btn btn-outline" onclick="updateBPM(50)">♩=50 Iniciante</button>
+        <button class="btn btn-outline" onclick="updateBPM(60)">♩=60 Básico</button>
+        <button class="btn btn-outline" onclick="updateBPM(80)">♩=80 Intermediário</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 Como usar este módulo</div>
+        <div class="card-body" style="line-height:2;">
+          <strong style="color:var(--gold-light)">①</strong> Escolha a escala de acordo com sua fase atual<br>
+          <strong style="color:var(--gold-light)">②</strong> Configure o metrônomo em ♩=50 (muito lento — está correto)<br>
+          <strong style="color:var(--gold-light)">③</strong> Toque cada nota verificando no afinador antes de passar para a próxima<br>
+          <strong style="color:var(--gold-light)">④</strong> A escala em ordem de dificuldade: Dó → Sol → Ré → Lá → (demais)<br>
+          <strong style="color:var(--gold-light)">⑤</strong> Só aumente o BPM quando o som e a afinação estiverem estáveis
+        </div>
+      </div>
+
+      <div class="tip-box">
+        <strong>Critério de avanço de escala:</strong> Quando você começar a corrigir a afinação <em>antes</em> de olhar o afinador, seu ouvido interno está se desenvolvendo. Esse sinal costuma aparecer entre o 2º e o 4º mês de prática consistente.
+      </div>
+    </div>
+
+    <!-- ═══ GRAVAÇÃO ═══ -->
+    <div class="page" id="page-gravacao">
+      <h1 class="page-title">Gravação & <em>Análise</em></h1>
+      <p class="page-subtitle">Ouça-se com o ouvido de quem não está tocando</p>
+
+      <div class="card">
+        <div class="card-title">Por que gravar?</div>
+        <div class="card-body">
+          Seu ouvido enquanto toca está ocupado com a execução. Ao ouvir a gravação, você percebe desafinações, variações de som e problemas de arco que passaram despercebidos. 30 segundos de gravação valem mais que 30 minutos de prática sem feedback.
+        </div>
+      </div>
+
+      <div class="recorder-area">
+        <div style="margin-bottom:1rem;">
+          <span class="rec-indicator" id="rec-indicator"></span>
+          <span id="rec-status" style="font-family:var(--font-body);font-size:1rem;color:var(--ink-soft);">Pronto para gravar</span>
+          <span id="rec-timer" style="font-family:'Courier New',monospace;font-size:1rem;color:var(--gold);margin-left:1rem;"></span>
+        </div>
+
+        <canvas class="waveform-canvas" id="waveform-canvas"></canvas>
+
+        <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;margin-bottom:1rem;">
+          <button class="btn btn-danger" id="rec-btn" onclick="toggleRecording()">⏺ Gravar</button>
+          <button class="btn btn-outline" id="play-rec-btn" onclick="playRecording()" disabled>▶ Ouvir Gravação</button>
+          <button class="btn btn-outline" onclick="downloadRecording()" id="download-btn" disabled>⬇ Baixar</button>
+        </div>
+
+        <div class="comparison-section">
+          <div class="comp-box">
+            <div class="comp-label">Sua Gravação</div>
+            <button class="btn btn-outline" style="width:100%;margin-top:0.5rem;" onclick="playRecording()" id="play-mine">▶ Ouvir</button>
+          </div>
+          <div class="comp-box">
+            <div class="comp-label">Referência Afinada</div>
+            <div style="display:flex;gap:0.5rem;margin-top:0.5rem;">
+              <select id="ref-scale" style="flex:1;font-size:0.85rem;">
+                <option>Dó maior</option><option>Sol maior</option><option>Ré maior</option><option>Lá maior</option>
+              </select>
+              <button class="btn btn-outline" style="padding:0.5rem 0.75rem;" onclick="playReferenceScale()">▶</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tip-box" style="margin-top:1rem;">
+        <strong>Rotina de gravação:</strong> Grave uma vez por semana tocando a escala atual. Ouça logo depois. Depois de 4 semanas, compare a primeira gravação com a mais recente — a evolução será evidente.
+      </div>
+    </div>
+
+    <!-- ═══ EAR TRAINING ═══ -->
+    <div class="page" id="page-eartraining">
+      <h1 class="page-title"><em>Ear Training</em></h1>
+      <p class="page-subtitle">Treine o ouvido como se treina um músculo</p>
+
+      <div class="ear-phase-tabs">
+        <button class="ear-phase-btn active" onclick="earTab(this,'ear-intervalos')">Fase 1 · Intervalos</button>
+        <button class="ear-phase-btn" onclick="earTab(this,'ear-maior-menor')">Fase 2 · Maior / Menor</button>
+        <button class="ear-phase-btn" onclick="earTab(this,'ear-tonicas')">Fase 3 · Tônicas</button>
+        <button class="ear-phase-btn" onclick="earTab(this,'ear-melodia')">Fase 4 · Melodia</button>
+      </div>
+
+      <!-- Intervalos -->
+      <div class="theory-panel active" id="ear-intervalos">
+        <div class="card">
+          <div class="card-title">🎵 Reconhecimento de Intervalos</div>
+          <div class="card-body">
+            Ouça duas notas e identifique a distância entre elas. Comece com os intervalos mais comuns nos louvores: tom (2ª) e terça (3ª).
+          </div>
+        </div>
+        <div class="interval-exercise">
+          <div style="font-family:var(--font-body);font-size:1rem;color:var(--ink-soft);margin-bottom:1rem;font-style:italic;">
+            Ouça o intervalo e escolha a resposta
+          </div>
+          <button class="play-btn-big" onclick="playInterval()">▶</button>
+          <div id="interval-feedback" style="height:2rem;margin-top:0.75rem;font-family:var(--font-display);font-size:1.1rem;"></div>
+          <div class="answer-options">
+            <button class="answer-btn" onclick="answerInterval('2m')">2ª menor<br><small style="color:var(--ink-soft)">(1 semitom)</small></button>
+            <button class="answer-btn" onclick="answerInterval('2M')">2ª maior<br><small style="color:var(--ink-soft)">(1 tom)</small></button>
+            <button class="answer-btn" onclick="answerInterval('3m')">3ª menor<br><small style="color:var(--ink-soft)">(3 semitons)</small></button>
+            <button class="answer-btn" onclick="answerInterval('3M')">3ª maior<br><small style="color:var(--ink-soft)">(4 semitons)</small></button>
+            <button class="answer-btn" onclick="answerInterval('4')">4ª justa<br><small style="color:var(--ink-soft)">(5 semitons)</small></button>
+            <button class="answer-btn" onclick="answerInterval('5')">5ª justa<br><small style="color:var(--ink-soft)">(7 semitons)</small></button>
+            <button class="answer-btn" onclick="answerInterval('8')">Oitava<br><small style="color:var(--ink-soft)">(12 semitons)</small></button>
+          </div>
+          <div class="score-display" style="margin-top:1.5rem;">
+            <div class="score-item"><span class="score-num correct" id="int-correct">0</span><div style="font-family:var(--font-body);font-size:0.7rem;color:var(--ink-soft);letter-spacing:0.1em;text-transform:uppercase;">Corretas</div></div>
+            <div class="score-item"><span class="score-num wrong" id="int-wrong">0</span><div style="font-family:var(--font-body);font-size:0.7rem;color:var(--ink-soft);letter-spacing:0.1em;text-transform:uppercase;">Erradas</div></div>
+            <div class="score-item"><span class="score-num" id="int-streak" style="color:var(--gold)">0</span><div style="font-family:var(--font-body);font-size:0.7rem;color:var(--ink-soft);letter-spacing:0.1em;text-transform:uppercase;">Sequência</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Maior / Menor -->
+      <div class="theory-panel" id="ear-maior-menor">
+        <div class="card">
+          <div class="card-title">☀️🌙 Maior ou Menor?</div>
+          <div class="card-body">Ouça a escala ou trecho e identifique se tem clima maior (alegre) ou menor (sombrio). Esta é a habilidade fundamental para tocar louvores de ouvido.</div>
+        </div>
+        <div class="interval-exercise">
+          <button class="play-btn-big" onclick="playMajorMinorGame()">▶</button>
+          <div id="mm-feedback2" style="height:2rem;margin-top:0.75rem;font-family:var(--font-display);font-size:1.1rem;"></div>
+          <div class="answer-options" style="max-width:300px;margin:0.75rem auto 0;">
+            <button class="answer-btn" onclick="answerMajorMinor2('maior')">☀️ Maior</button>
+            <button class="answer-btn" onclick="answerMajorMinor2('menor')">🌙 Menor</button>
+          </div>
+          <div class="score-display" style="margin-top:1.5rem;">
+            <div class="score-item"><span class="score-num correct" id="mm2-correct">0</span><div style="font-family:var(--font-body);font-size:0.7rem;color:var(--ink-soft);letter-spacing:0.1em;text-transform:uppercase;">Corretas</div></div>
+            <div class="score-item"><span class="score-num wrong" id="mm2-wrong">0</span><div style="font-family:var(--font-body);font-size:0.7rem;color:var(--ink-soft);letter-spacing:0.1em;text-transform:uppercase;">Erradas</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tônicas -->
+      <div class="theory-panel" id="ear-tonicas">
+        <div class="card">
+          <div class="card-title">🏠 Identifique a Tônica</div>
+          <div class="card-body">Ouça a progressão e identifique qual nota é a tônica (a nota "casa"). Este exercício simula o processo de tocar de ouvido na igreja.</div>
+        </div>
+        <div class="interval-exercise">
+          <button class="play-btn-big" onclick="playTonicGame()">▶</button>
+          <div id="tonic-feedback" style="height:2rem;margin-top:0.75rem;font-family:var(--font-display);font-size:1.1rem;"></div>
+          <div class="answer-options" id="tonic-options" style="max-width:500px;margin:0.75rem auto 0;"></div>
+          <div class="score-display" style="margin-top:1.5rem;">
+            <div class="score-item"><span class="score-num correct" id="ton-correct">0</span><div style="font-family:var(--font-body);font-size:0.7rem;color:var(--ink-soft);letter-spacing:0.1em;text-transform:uppercase;">Corretas</div></div>
+            <div class="score-item"><span class="score-num wrong" id="ton-wrong">0</span><div style="font-family:var(--font-body);font-size:0.7rem;color:var(--ink-soft);letter-spacing:0.1em;text-transform:uppercase;">Erradas</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Melodia -->
+      <div class="theory-panel" id="ear-melodia">
+        <div class="card">
+          <div class="card-title">🎶 Ditado Melódico</div>
+          <div class="card-body">Ouça a frase melódica e reproduza-a clicando nas notas corretas em sequência. Começamos com frases de 3 notas e evoluímos progressivamente.</div>
+        </div>
+        <div class="interval-exercise">
+          <div style="font-family:var(--font-body);color:var(--ink-soft);font-style:italic;margin-bottom:1rem;">
+            Ouça a frase e clique nas notas em sequência
+          </div>
+          <button class="play-btn-big" onclick="playMelodyDictation()">▶</button>
+          <div id="melody-target" style="display:flex;justify-content:center;gap:0.5rem;margin:1rem 0;min-height:50px;"></div>
+          <div class="answer-options" id="melody-options" style="max-width:400px;margin:0 auto;"></div>
+          <div id="melody-feedback" style="height:2rem;margin-top:1rem;font-family:var(--font-display);font-size:1.1rem;text-align:center;"></div>
+          <button class="btn btn-outline" style="margin-top:0.75rem;" onclick="resetMelodyDictation()">↺ Nova frase</button>
+        </div>
+        <div class="tip-box" style="margin-top:1rem;">
+          <strong>Louvores ICM — do mais fácil ao mais difícil:</strong><br>
+          🟢 <strong>Nível 1:</strong> Como Não Entoar Meu Louvor · Meu Deus Vence a Batalha · Venho Senhor<br>
+          🟡 <strong>Nível 2:</strong> Encontrei o Grande Amor · Ah Meu Senhor · Nesta Hora de Clamor<br>
+          🔴 <strong>Nível 3:</strong> Jesus Em Tua Presença · Perfeito Amor · Quando Buscamos
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ DOTZAUER ═══ -->
+    <div class="page" id="page-dotzauer">
+      <h1 class="page-title">Método <em>Dotzauer</em></h1>
+      <p class="page-subtitle">113 estudos para violoncelo — sua progressão técnica</p>
+
+      <div class="grid-2" style="margin-bottom:1.5rem;">
+        <div class="card">
+          <div class="card-title">📍 Estudo Atual</div>
+          <div style="font-family:var(--font-display);font-size:2.5rem;font-weight:700;color:var(--gold);line-height:1;" id="current-study-num">1</div>
+          <div style="font-family:var(--font-body);font-size:1rem;color:var(--ivory-deep);margin-top:0.25rem;" id="current-study-name">Legato em cordas graves</div>
+          <div class="progress-bar-wrap" style="margin-top:0.75rem;">
+            <div class="progress-bar-fill" id="dotz-progress" style="width:1%"></div>
+          </div>
+          <div style="font-family:var(--font-text);font-size:0.8rem;color:var(--ink-soft);margin-top:0.4rem;" id="dotz-pct">Estudo 1 de 113</div>
+        </div>
+        <div class="card">
+          <div class="card-title">🎯 Foco desta sessão</div>
+          <div class="card-body" id="study-focus-text">Arco legato, notas longas. Atenção ao som cheio do talão à ponta. Toque lentamente — a qualidade importa mais que a velocidade.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 Rotina do Estudo (13 min)</div>
+        <div id="dotz-checklist">
+          <div class="checklist-item" onclick="toggleCheck(this)">
+            <div class="check-box">✓</div>
+            <div class="check-text">Leia as primeiras 4 barras apenas com os olhos (identifique as notas)</div>
+          </div>
+          <div class="checklist-item" onclick="toggleCheck(this)">
+            <div class="check-box">✓</div>
+            <div class="check-text">Bata palmas no ritmo das primeiras 4 barras antes de tocar</div>
+          </div>
+          <div class="checklist-item" onclick="toggleCheck(this)">
+            <div class="check-box">✓</div>
+            <div class="check-text">Toque as primeiras 4 barras lentamente (♩ = 50)</div>
+          </div>
+          <div class="checklist-item" onclick="toggleCheck(this)">
+            <div class="check-box">✓</div>
+            <div class="check-text">Marque com lápis os trechos que travaram</div>
+          </div>
+          <div class="checklist-item" onclick="toggleCheck(this)">
+            <div class="check-box">✓</div>
+            <div class="check-text">Adicione mais 4 barras e repita</div>
+          </div>
+          <div class="checklist-item" onclick="toggleCheck(this)">
+            <div class="check-box">✓</div>
+            <div class="check-text">Toque o estudo inteiro sem parar (aceite imperfeições)</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:0.75rem;margin-top:1rem;flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="resetChecklist('dotz-checklist')">Reiniciar</button>
+          <button class="btn btn-primary" onclick="markStudyComplete()">✓ Marcar como Concluído</button>
+        </div>
+      </div>
+
+      <div class="ornament-line">✦</div>
+
+      <div class="card-title" style="margin-bottom:1rem;">📚 Lista de Estudos — Fase 1 (1–10)</div>
+      <div class="study-list" id="study-list"></div>
+
+      <div class="tip-box" style="margin-top:1.5rem;">
+        <strong>Critério para avançar:</strong> Um estudo está pronto quando você consegue tocar do início ao fim sem parar, com som cheio e afinação razoável, sem cifra ou anotações. Não avance por impaciência — cada estudo bem consolidado economiza semanas de correção.
+      </div>
+    </div>
+
+    <!-- ═══ PROGRESSO ═══ -->
+    <div class="page" id="page-progresso">
+      <h1 class="page-title">Suas <em>Conquistas</em></h1>
+      <p class="page-subtitle">Cada nota bem afinada é uma vitória</p>
+
+      <div class="grid-3" style="margin-bottom:2rem;">
+        <div class="card" style="text-align:center;">
+          <div style="font-family:var(--font-display);font-size:3rem;font-weight:700;color:var(--gold);" id="prog-days">0</div>
+          <div style="font-family:var(--font-body);font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--ink-soft);">Dias Praticados</div>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div style="font-family:var(--font-display);font-size:3rem;font-weight:700;color:var(--gold);" id="prog-exercises">0</div>
+          <div style="font-family:var(--font-body);font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--ink-soft);">Exercícios de Ear Training</div>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div style="font-family:var(--font-display);font-size:3rem;font-weight:700;color:var(--gold);" id="prog-streak">0</div>
+          <div style="font-family:var(--font-body);font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--ink-soft);">Sequência Atual (dias)</div>
+        </div>
+      </div>
+
+      <div class="card-title" style="margin-bottom:1rem;">🏆 Conquistas</div>
+      <div class="trophy-grid" id="trophy-grid"></div>
+
+      <div class="ornament-line">✦</div>
+
+      <div class="card-title" style="margin-bottom:1rem;">📅 Registro Semanal</div>
+      <div id="weekly-log" style="display:flex;flex-direction:column;gap:0.5rem;"></div>
+      <button class="btn btn-primary" style="margin-top:1rem;" onclick="logSession()">✓ Registrar Sessão de Hoje</button>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  ESTADO GLOBAL
+// ═══════════════════════════════════════════════════════
+const state = {
+  days: 0, minutes: 0, exercises: 0, dotzauerCompleted: 0,
+  streak: 0, currentStudy: 1,
+  sessionActive: false, sessionStart: null,
+  trophies: {},
+  weeklyLog: [],
+  bowChecklist: [],
+  dotzChecklist: [],
+  intervalScore: {correct:0, wrong:0, streak:0},
+  mmScore: {correct:0, wrong:0},
+  mm2Score: {correct:0, wrong:0},
+  tonicScore: {correct:0, wrong:0},
+};
+
+function saveState() {
+  try { localStorage.setItem('arco_nota_state', JSON.stringify(state)); } catch(e) {}
+}
+function loadState() {
+  try {
+    const s = localStorage.getItem('arco_nota_state');
+    if(s) Object.assign(state, JSON.parse(s));
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════════════
+//  NAVEGAÇÃO
+// ═══════════════════════════════════════════════════════
+function enterApp() {
+  document.getElementById('splash').classList.add('hidden');
+  const app = document.getElementById('app');
+  app.classList.add('visible');
+  initApp();
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const page = document.getElementById('page-' + id);
+  if(page) page.classList.add('active');
+  const nav = Array.from(document.querySelectorAll('.nav-item')).find(n => n.getAttribute('onclick')?.includes(`'${id}'`));
+  if(nav) nav.classList.add('active');
+  if(id === 'escalas') updateScalePractice();
+  if(id === 'dotzauer') renderStudyList();
+  if(id === 'progresso') renderProgress();
+  if(id === 'teoria') { showScale('C','maior'); updateNeck(); }
+  if(id === 'eartraining') initTonicOptions();
+}
+
+function theoryTab(btn, panelId) {
+  document.querySelectorAll('.theory-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('#page-teoria .theory-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(panelId)?.classList.add('active');
+  if(panelId === 'tab-violoncelo') updateNeck();
+  if(panelId === 'tab-maior') showScale('C','maior');
+  if(panelId === 'tab-menor') showScale('A','menor');
+}
+
+function earTab(btn, panelId) {
+  document.querySelectorAll('.ear-phase-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#page-eartraining .theory-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(panelId)?.classList.add('active');
+  if(panelId === 'ear-tonicas') initTonicOptions();
+  if(panelId === 'ear-melodia') initMelodyDictation();
+}
+
+// ═══════════════════════════════════════════════════════
+//  ÁUDIO — Web Audio API
+// ═══════════════════════════════════════════════════════
+let audioCtx = null;
+function getAudio() {
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+// Note frequencies
+const NOTE_FREQS = {
+  'C2':65.41,'D2':73.42,'E2':82.41,'F2':87.31,'G2':98.00,'A2':110.00,'B2':123.47,
+  'C3':130.81,'D3':146.83,'E3':164.81,'F3':174.61,'G3':196.00,'A3':220.00,'B3':246.94,
+  'C4':261.63,'Cs4':277.18,'D4':293.66,'Ds4':311.13,'E4':329.63,'F4':349.23,
+  'Fs4':369.99,'G4':392.00,'Gs4':415.30,'A4':440.00,'As4':466.16,'B4':493.88,
+  'C5':523.25,'Cs5':554.37,'D5':587.33,'Ds5':622.25,'E5':659.25,'F5':698.46,
+  'Fs5':739.99,'G5':783.99,'Gs5':830.61,'A5':880.00,'B5':987.77,
+};
+
+function playTone(freq, duration=0.5, delay=0, type='sawtooth') {
+  const ctx = getAudio();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 1200;
+  osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+  osc.type = type;
+  osc.frequency.value = freq;
+  const t = ctx.currentTime + delay;
+  gain.gain.setValueAtTime(0, t);
+  gain.gain.linearRampToValueAtTime(0.25, t + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+  osc.start(t);
+  osc.stop(t + duration);
+}
+
+function playNote(noteStr, el) {
+  const freq = NOTE_FREQS[noteStr] || 440;
+  playTone(freq, 0.8);
+  if(el) { el.style.background='var(--gold-pale)'; setTimeout(()=>el.style.background='',500); }
+}
+
+// Scale definitions (semitones from root)
+const SCALE_PATTERNS = {
+  maior: [0,2,4,5,7,9,11,12],
+  menor: [0,2,3,5,7,8,10,12],
+};
+const NOTE_NAMES = ['C','Cs','D','Ds','E','F','Fs','G','Gs','A','As','B'];
+const NOTE_DISPLAY = { C:'Dó',Cs:'Dó#',D:'Ré',Ds:'Ré#',E:'Mi',F:'Fá',Fs:'Fá#',G:'Sol',Gs:'Sol#',A:'Lá',As:'Lá#',B:'Si' };
+const NOTE_DISPLAY_PT = { C:'Dó',D:'Ré',E:'Mi',F:'Fá',G:'Sol',A:'Lá',B:'Si',Cs:'Dó#',Ds:'Ré#',Fs:'Fá#',Gs:'Sol#',As:'Lá#' };
+
+function noteIndex(name) { return NOTE_NAMES.indexOf(name); }
+
+function getScaleNotes(root, type) {
+  const ri = noteIndex(root);
+  return SCALE_PATTERNS[type].map(s => NOTE_NAMES[(ri + s) % 12]);
+}
+
+function playScaleNotes(notes, octave=4, baseDelay=0) {
+  notes.forEach((n, i) => {
+    const key = n + octave;
+    const freq = NOTE_FREQS[key] || NOTE_FREQS[n + (octave+1)] || 440;
+    playTone(freq, 0.4, baseDelay + i * 0.35);
+  });
+}
+
+function playScaleMajor() { playScaleNotes(getScaleNotes('C','maior')); }
+function playScaleMinor() { playScaleNotes(getScaleNotes('A','menor'), 3, 0); }
+
+// ═══════════════════════════════════════════════════════
+//  ESCALA — DISPLAY
+// ═══════════════════════════════════════════════════════
+function showScale(root, type) {
+  const notes = getScaleNotes(root, type);
+  const containerId = type === 'maior' ? 'scale-maior-display' : 'scale-menor-display';
+  const el = document.getElementById(containerId);
+  if(!el) return;
+  const intervals = type === 'maior' ? ['T','T','S','T','T','T','S'] : ['T','S','T','T','S','T','T'];
+  let html = '';
+  notes.forEach((n, i) => {
+    const isTonica = i === 0 || i === notes.length - 1;
+    html += `<div class="note-pill ${isTonica?'tonica-note':'active-note'}" onclick="playTone(${NOTE_FREQS[n+'4']||260},0.5)">${NOTE_DISPLAY_PT[n]||n}</div>`;
+    if(i < intervals.length) html += `<div class="interval-arrow">${intervals[i]}</div>`;
+  });
+  el.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════════
+//  VIOLONCELO — DIAGRAMA DE CORDAS
+// ═══════════════════════════════════════════════════════
+const CELLO_STRINGS = [
+  { name:'Lá', open:'A3', notes:['A3','As3','B3','C4','Cs4'] },
+  { name:'Ré', open:'D3', notes:['D3','Ds3','E3','F3','Fs3'] },
+  { name:'Sol', open:'G2', notes:['G2','Gs2','A2','As2','B2'] },
+  { name:'Dó', open:'C2', notes:['C2','Cs2','D2','Ds2','E2'] },
+];
+
+function updateNeck() {
+  const root = document.getElementById('neck-root')?.value || 'C';
+  const type = document.getElementById('neck-type')?.value || 'maior';
+  const scaleNotes = getScaleNotes(root, type);
+  const el = document.getElementById('cello-neck-diagram');
+  if(!el) return;
+  let html = '<div class="strings-container">';
+  CELLO_STRINGS.forEach(str => {
+    html += `<div class="string-row"><div class="string-name">${str.name}</div><div class="string-line">`;
+    str.notes.forEach((n, fi) => {
+      const noteName = NOTE_NAMES[NOTE_NAMES.indexOf(n.replace(/\d/,'')) % 12] || n.replace(/\d/,'');
+      const noteBase = n.replace(/\d/,'');
+      const inScale = scaleNotes.includes(noteBase);
+      const isTon = noteBase === root;
+      const label = fi === 0 ? '●' : NOTE_DISPLAY_PT[noteBase] || noteBase;
+      const cls = isTon ? 'is-tonica' : inScale ? 'in-scale' : '';
+      html += `<div class="string-fret-note ${cls}" onclick="playTone(${NOTE_FREQS[n]||220},0.5)" title="${NOTE_DISPLAY_PT[noteBase]||noteBase}">${label}</div>`;
+    });
+    html += '</div></div>';
+  });
+  html += '</div>';
+  html += `<div style="display:flex;gap:1rem;margin-top:0.75rem;font-family:var(--font-text);font-size:0.75rem;color:var(--ink-soft);">`;
+  html += `<span>● Corda solta</span><span style="color:var(--gold-light)">■ Na escala</span><span style="color:#D4829A">■ Tônica (${NOTE_DISPLAY_PT[root]||root})</span>`;
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════════
+//  ESCALAS PARA PRÁTICA
+// ═══════════════════════════════════════════════════════
+const SCALES_DATA = {
+  C:  { name:'Dó Maior', notes:['Dó','Ré','Mi','Fá','Sol','Lá','Si','Dó'], diff:1, sharps:0 },
+  G:  { name:'Sol Maior', notes:['Sol','Lá','Si','Dó','Ré','Mi','Fá#','Sol'], diff:2, sharps:1 },
+  D:  { name:'Ré Maior', notes:['Ré','Mi','Fá#','Sol','Lá','Si','Dó#','Ré'], diff:3, sharps:2 },
+  A:  { name:'Lá Maior', notes:['Lá','Si','Dó#','Ré','Mi','Fá#','Sol#','Lá'], diff:4, sharps:3 },
+  F:  { name:'Fá Maior', notes:['Fá','Sol','Lá','Sib','Dó','Ré','Mi','Fá'], diff:2, sharps:0 },
+  Am: { name:'Lá Menor', notes:['Lá','Si','Dó','Ré','Mi','Fá','Sol','Lá'], diff:1, sharps:0 },
+  Dm: { name:'Ré Menor', notes:['Ré','Mi','Fá','Sol','Lá','Sib','Dó','Ré'], diff:2, sharps:0 },
+  Em: { name:'Mi Menor', notes:['Mi','Fá#','Sol','Lá','Si','Dó','Ré','Mi'], diff:2, sharps:1 },
+};
+
+function updateScalePractice() {
+  const sel = document.getElementById('scale-root-sel');
+  if(!sel) return;
+  const key = sel.value;
+  const data = SCALES_DATA[key] || SCALES_DATA['C'];
+  document.getElementById('scale-practice-name').textContent = data.name;
+  const notesEl = document.getElementById('scale-practice-notes');
+  if(notesEl) {
+    notesEl.innerHTML = data.notes.map((n, i) =>
+      `<div class="scale-note-block ${i===0||i===7?'tonica':''}">${n}</div>`
+    ).join('');
+  }
+  const diffBar = document.getElementById('diff-bar');
+  if(diffBar) {
+    diffBar.innerHTML = Array.from({length:4}, (_,i) =>
+      `<div class="diff-pip ${i < data.diff ? 'filled':''}"></div>`
+    ).join('');
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  METRÔNOMO
+// ═══════════════════════════════════════════════════════
+let metroActive = false, metroInterval = null, metroBeat = 0, metroBPM = 60;
+
+function updateBPM(val) {
+  metroBPM = parseInt(val);
+  document.getElementById('metro-bpm-display').textContent = metroBPM;
+  const slider = document.getElementById('bpm-slider');
+  if(slider) slider.value = metroBPM;
+  if(metroActive) { clearInterval(metroInterval); startMetro(); }
+}
+
+function startMetro() {
+  const beats = document.querySelectorAll('.metro-beat');
+  metroBeat = 0;
+  metroInterval = setInterval(() => {
+    beats.forEach(b => b.classList.remove('active'));
+    beats[metroBeat % beats.length]?.classList.add('active');
+    playTone(metroBeat % 4 === 0 ? 880 : 660, 0.05, 0, 'square');
+    metroBeat++;
+  }, 60000 / metroBPM);
+}
+
+function toggleMetronome() {
+  const btn = document.getElementById('metro-btn');
+  metroActive = !metroActive;
+  if(metroActive) {
+    startMetro();
+    btn.textContent = '⏹ Parar Metrônomo';
+    btn.className = 'btn btn-danger';
+  } else {
+    clearInterval(metroInterval);
+    document.querySelectorAll('.metro-beat').forEach(b => b.classList.remove('active'));
+    btn.textContent = '▶ Iniciar Metrônomo';
+    btn.className = 'btn btn-primary';
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  AFINADOR
+// ═══════════════════════════════════════════════════════
+let tunerActive = false, tunerStream = null, tunerAnalyser = null, tunerFrame = null;
+
+function setTargetNote(note) {
+  const freq = NOTE_FREQS[note];
+  if(freq) playTone(freq, 1.5);
+}
+
+function toggleTuner() {
+  const btn = document.getElementById('tuner-btn');
+  if(!tunerActive) {
+    navigator.mediaDevices.getUserMedia({audio:true}).then(stream => {
+      tunerStream = stream;
+      const ctx = getAudio();
+      const src = ctx.createMediaStreamSource(stream);
+      tunerAnalyser = ctx.createAnalyser();
+      tunerAnalyser.fftSize = 4096;
+      src.connect(tunerAnalyser);
+      tunerActive = true;
+      btn.textContent = '⏹ Desativar';
+      btn.className = 'btn btn-danger';
+      runTuner();
+    }).catch(() => {
+      document.getElementById('tuner-cents').textContent = 'Permissão de microfone negada';
+    });
+  } else {
+    stopTuner();
+    btn.textContent = '🎤 Ativar Microfone';
+    btn.className = 'btn btn-primary';
+  }
+}
+
+function stopTuner() {
+  tunerActive = false;
+  if(tunerFrame) cancelAnimationFrame(tunerFrame);
+  if(tunerStream) tunerStream.getTracks().forEach(t => t.stop());
+  document.getElementById('tuner-note').textContent = '—';
+  document.getElementById('tuner-cents').textContent = 'Microfone desativado';
+  document.getElementById('tuner-freq').textContent = '— Hz';
+  document.getElementById('tuner-needle').style.transform = 'rotate(0deg)';
+}
+
+function detectPitch(analyser, sampleRate) {
+  const buf = new Float32Array(analyser.fftSize);
+  analyser.getFloatTimeDomainData(buf);
+  // Autocorrelation
+  let maxVal = 0;
+  for(let i=0;i<buf.length;i++) if(Math.abs(buf[i])>maxVal) maxVal=Math.abs(buf[i]);
+  if(maxVal < 0.01) return null;
+  const corr = new Float32Array(buf.length / 2);
+  for(let i=0;i<corr.length;i++) {
+    let sum=0;
+    for(let j=0;j<corr.length;j++) sum += buf[j]*buf[j+i];
+    corr[i] = sum;
+  }
+  let d = 0;
+  while(d < corr.length-1 && corr[d] > corr[d+1]) d++;
+  let maxCorr = -Infinity, maxI = -1;
+  for(let i=d;i<corr.length;i++) { if(corr[i]>maxCorr){maxCorr=corr[i];maxI=i;} }
+  if(maxI <= 0) return null;
+  return sampleRate / maxI;
+}
+
+function freqToNote(freq) {
+  const A4 = 440, semitones = Math.round(12 * Math.log2(freq / A4));
+  const names = ['Lá','Lá#','Si','Dó','Dó#','Ré','Ré#','Mi','Fá','Fá#','Sol','Sol#'];
+  return { name: names[((semitones % 12) + 12) % 12], cents: 1200 * Math.log2(freq / (A4 * Math.pow(2, semitones/12))) };
+}
+
+function runTuner() {
+  if(!tunerActive) return;
+  const ctx = getAudio();
+  const freq = detectPitch(tunerAnalyser, ctx.sampleRate);
+  if(freq && freq > 50 && freq < 2000) {
+    const note = freqToNote(freq);
+    const noteEl = document.getElementById('tuner-note');
+    const centsEl = document.getElementById('tuner-cents');
+    const freqEl = document.getElementById('tuner-freq');
+    const needle = document.getElementById('tuner-needle');
+    noteEl.textContent = note.name;
+    const c = Math.round(note.cents);
+    centsEl.textContent = c === 0 ? '✓ Afinado' : (c > 0 ? `+${c} cents (alta)` : `${c} cents (baixa)`);
+    freqEl.textContent = freq.toFixed(1) + ' Hz';
+    const angle = Math.max(-45, Math.min(45, note.cents * 0.45));
+    needle.style.transform = `rotate(${angle}deg)`;
+    noteEl.className = 'tuner-note ' + (Math.abs(c) < 5 ? 'in-tune' : c > 0 ? 'sharp' : 'flat');
+  }
+  tunerFrame = requestAnimationFrame(runTuner);
+}
+
+// ═══════════════════════════════════════════════════════
+//  GRAVAÇÃO
+// ═══════════════════════════════════════════════════════
+let recActive = false, recStream = null, recRecorder = null, recChunks = [], recAudio = null, recTimer = null, recSeconds = 0;
+
+function toggleRecording() {
+  const btn = document.getElementById('rec-btn');
+  const ind = document.getElementById('rec-indicator');
+  const status = document.getElementById('rec-status');
+  if(!recActive) {
+    navigator.mediaDevices.getUserMedia({audio:true}).then(stream => {
+      recStream = stream;
+      recRecorder = new MediaRecorder(stream);
+      recChunks = [];
+      recRecorder.ondataavailable = e => recChunks.push(e.data);
+      recRecorder.onstop = () => {
+        const blob = new Blob(recChunks, {type:'audio/webm'});
+        recAudio = new Audio(URL.createObjectURL(blob));
+        document.getElementById('play-rec-btn').disabled = false;
+        document.getElementById('download-btn').disabled = false;
+        document.getElementById('play-mine').disabled = false;
+      };
+      recRecorder.start();
+      recActive = true;
+      recSeconds = 0;
+      ind.classList.add('recording');
+      status.textContent = 'Gravando...';
+      btn.textContent = '⏹ Parar';
+      btn.className = 'btn btn-outline';
+      recTimer = setInterval(() => {
+        recSeconds++;
+        document.getElementById('rec-timer').textContent = `${Math.floor(recSeconds/60).toString().padStart(2,'0')}:${(recSeconds%60).toString().padStart(2,'0')}`;
+        drawWaveform();
+      }, 1000);
+    }).catch(() => { status.textContent = 'Permissão negada'; });
+  } else {
+    recActive = false;
+    recRecorder?.stop();
+    recStream?.getTracks().forEach(t => t.stop());
+    clearInterval(recTimer);
+    ind.classList.remove('recording');
+    status.textContent = 'Gravação concluída';
+    btn.textContent = '⏺ Nova Gravação';
+    btn.className = 'btn btn-danger';
+  }
+}
+
+function drawWaveform() {
+  const canvas = document.getElementById('waveform-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width = canvas.offsetWidth;
+  const h = canvas.height = 80;
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle = 'rgba(184,150,62,0.6)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for(let x=0; x<w; x++) {
+    const y = h/2 + Math.sin(x * 0.08 + recSeconds * 3) * (h/4 * Math.random());
+    x === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+}
+
+function playRecording() { recAudio?.play(); }
+function downloadRecording() {
+  if(!recChunks.length) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(recChunks));
+  a.download = 'gravacao_violoncelo.webm';
+  a.click();
+}
+function playReferenceScale() {
+  const key = document.getElementById('ref-scale')?.selectedIndex || 0;
+  const keys = ['C','G','D','A'];
+  const root = NOTE_NAMES[noteIndex(keys[key])];
+  const notes = getScaleNotes(keys[key] || 'C', 'maior');
+  playScaleNotes(notes, 3);
+}
+
+// ═══════════════════════════════════════════════════════
+//  EAR TRAINING — INTERVALOS
+// ═══════════════════════════════════════════════════════
+const INTERVALS = {
+  '2m': {semitones:1, name:'2ª menor'},
+  '2M': {semitones:2, name:'2ª maior'},
+  '3m': {semitones:3, name:'3ª menor'},
+  '3M': {semitones:4, name:'3ª maior'},
+  '4':  {semitones:5, name:'4ª justa'},
+  '5':  {semitones:7, name:'5ª justa'},
+  '8':  {semitones:12, name:'Oitava'},
+};
+let currentInterval = null;
+
+function playInterval() {
+  const keys = Object.keys(INTERVALS);
+  const key = keys[Math.floor(Math.random() * keys.length)];
+  currentInterval = key;
+  const baseFreq = NOTE_FREQS['C3'] * Math.pow(2, Math.floor(Math.random()*4)/12);
+  const interval = INTERVALS[key];
+  playTone(baseFreq, 0.5, 0);
+  playTone(baseFreq * Math.pow(2, interval.semitones/12), 0.5, 0.6);
+  document.querySelectorAll('.answer-btn').forEach(b => b.className = 'answer-btn');
+  document.getElementById('interval-feedback').textContent = '';
+}
+
+function answerInterval(key) {
+  if(!currentInterval) { playInterval(); return; }
+  const correct = key === currentInterval;
+  state.exercises++;
+  if(correct) {
+    state.intervalScore.correct++;
+    state.intervalScore.streak++;
+    document.getElementById('interval-feedback').innerHTML = `<span style="color:#7BC49A">✓ Correto! — ${INTERVALS[key].name}</span>`;
+  } else {
+    state.intervalScore.wrong++;
+    state.intervalScore.streak = 0;
+    document.getElementById('interval-feedback').innerHTML = `<span style="color:#D4829A">✗ Era ${INTERVALS[currentInterval].name}</span>`;
+  }
+  document.querySelectorAll('#ear-intervalos .answer-btn').forEach(b => {
+    const bKey = b.getAttribute('onclick')?.match(/'([^']+)'/)?.[1];
+    if(bKey === currentInterval) b.classList.add('correct');
+    else if(bKey === key && !correct) b.classList.add('wrong');
+  });
+  document.getElementById('int-correct').textContent = state.intervalScore.correct;
+  document.getElementById('int-wrong').textContent = state.intervalScore.wrong;
+  document.getElementById('int-streak').textContent = state.intervalScore.streak;
+  saveState();
+  setTimeout(playInterval, 1800);
+}
+
+// ═══════════════════════════════════════════════════════
+//  EAR TRAINING — MAIOR / MENOR
+// ═══════════════════════════════════════════════════════
+let currentMM = null;
+function playMajorMinorGame() {
+  currentMM = Math.random() > 0.5 ? 'maior' : 'menor';
+  const root = NOTE_NAMES[Math.floor(Math.random() * 7)];
+  const notes = getScaleNotes(root, currentMM);
+  playScaleNotes(notes, 3);
+  document.getElementById('mm-feedback').textContent = '';
+  document.getElementById('mm-feedback2').textContent = '';
+  document.querySelectorAll('#page-tonalidade .answer-btn, #ear-maior-menor .answer-btn').forEach(b => b.className = 'answer-btn');
+}
+
+function answerMajorMinor(ans) {
+  const correct = ans === currentMM;
+  state.mmScore[correct?'correct':'wrong']++;
+  const feedback = correct ? `<span style="color:#7BC49A">✓ ${currentMM === 'maior' ? '☀️ Maior' : '🌙 Menor'} — Correto!</span>`
+                           : `<span style="color:#D4829A">✗ Era ${currentMM === 'maior' ? 'Maior ☀️' : 'Menor 🌙'}</span>`;
+  document.getElementById('mm-feedback').innerHTML = feedback;
+  document.getElementById('mm-correct').textContent = state.mmScore.correct;
+  document.getElementById('mm-wrong').textContent = state.mmScore.wrong;
+  saveState();
+}
+
+function answerMajorMinor2(ans) {
+  const correct = ans === currentMM;
+  state.mm2Score[correct?'correct':'wrong']++;
+  document.getElementById('mm-feedback2').innerHTML = correct
+    ? `<span style="color:#7BC49A">✓ Correto!</span>`
+    : `<span style="color:#D4829A">✗ Era ${currentMM}</span>`;
+  document.getElementById('mm2-correct').textContent = state.mm2Score.correct;
+  document.getElementById('mm2-wrong').textContent = state.mm2Score.wrong;
+  state.exercises++;
+  saveState();
+  setTimeout(playMajorMinorGame, 1500);
+}
+
+// ═══════════════════════════════════════════════════════
+//  EAR TRAINING — TÔNICAS
+// ═══════════════════════════════════════════════════════
+let currentTonic = null;
+function initTonicOptions() {
+  const notes = ['C','D','E','F','G','A','B'];
+  const container = document.getElementById('tonic-options');
+  if(!container) return;
+  container.innerHTML = notes.map(n =>
+    `<button class="answer-btn" onclick="answerTonic('${n}')">${NOTE_DISPLAY_PT[n]}</button>`
+  ).join('');
+}
+
+function playTonicGame() {
+  const roots = ['C','D','E','F','G','A','B'];
+  currentTonic = roots[Math.floor(Math.random() * roots.length)];
+  const type = Math.random() > 0.5 ? 'maior' : 'menor';
+  const notes = getScaleNotes(currentTonic, type);
+  // Play a progression: I-IV-V-I
+  playScaleNotes(notes.slice(0,4), 3, 0);
+  setTimeout(() => playTone(NOTE_FREQS[currentTonic+'3'] || 261, 0.8), 1600);
+  document.querySelectorAll('#tonic-options .answer-btn').forEach(b => b.className = 'answer-btn');
+  document.getElementById('tonic-feedback').textContent = '';
+}
+
+function answerTonic(note) {
+  if(!currentTonic) { playTonicGame(); return; }
+  const correct = note === currentTonic;
+  state.tonicScore[correct?'correct':'wrong']++;
+  state.exercises++;
+  document.getElementById('tonic-feedback').innerHTML = correct
+    ? `<span style="color:#7BC49A">✓ Correto! Tônica: ${NOTE_DISPLAY_PT[currentTonic]}</span>`
+    : `<span style="color:#D4829A">✗ Era ${NOTE_DISPLAY_PT[currentTonic]}</span>`;
+  document.querySelectorAll('#tonic-options .answer-btn').forEach(b => {
+    if(b.textContent === NOTE_DISPLAY_PT[currentTonic]) b.classList.add('correct');
+    else if(b.textContent === NOTE_DISPLAY_PT[note] && !correct) b.classList.add('wrong');
+  });
+  document.getElementById('ton-correct').textContent = state.tonicScore.correct;
+  document.getElementById('ton-wrong').textContent = state.tonicScore.wrong;
+  saveState();
+  setTimeout(playTonicGame, 1800);
+}
+
+// ═══════════════════════════════════════════════════════
+//  EAR TRAINING — DITADO MELÓDICO
+// ═══════════════════════════════════════════════════════
+let melodyTarget = [], melodyInput = [], melodyNotes = [];
+function initMelodyDictation() {
+  const root = 'C';
+  melodyNotes = getScaleNotes(root, 'maior').slice(0,7);
+  renderMelodyOptions();
+  resetMelodyDictation();
+}
+function renderMelodyOptions() {
+  const el = document.getElementById('melody-options');
+  if(!el) return;
+  el.innerHTML = melodyNotes.map(n =>
+    `<button class="answer-btn" onclick="melodyAnswer('${n}')">${NOTE_DISPLAY_PT[n]||n}</button>`
+  ).join('');
+}
+function resetMelodyDictation() {
+  const len = 3;
+  melodyTarget = Array.from({length:len}, () => melodyNotes[Math.floor(Math.random()*melodyNotes.length)]);
+  melodyInput = [];
+  renderMelodyTarget();
+  document.getElementById('melody-feedback').textContent = '';
+}
+function renderMelodyTarget() {
+  const el = document.getElementById('melody-target');
+  if(!el) return;
+  el.innerHTML = melodyTarget.map((n, i) => {
+    const answered = melodyInput[i];
+    const correct = answered === n;
+    const cls = answered ? (correct ? 'correct' : 'wrong') : '';
+    return `<div class="answer-btn ${cls}" style="min-width:52px;text-align:center;">${answered ? (NOTE_DISPLAY_PT[answered]||answered) : '?'}</div>`;
+  }).join('');
+}
+function playMelodyDictation() {
+  melodyTarget.forEach((n, i) => {
+    playTone(NOTE_FREQS[n+'4']||261, 0.35, i*0.4);
+  });
+}
+function melodyAnswer(note) {
+  if(melodyInput.length >= melodyTarget.length) return;
+  melodyInput.push(note);
+  renderMelodyTarget();
+  if(melodyInput.length === melodyTarget.length) {
+    const correct = melodyInput.every((n,i) => n === melodyTarget[i]);
+    state.exercises++;
+    document.getElementById('melody-feedback').innerHTML = correct
+      ? `<span style="color:#7BC49A">✓ Perfeito!</span>`
+      : `<span style="color:#D4829A">✗ Era: ${melodyTarget.map(n=>NOTE_DISPLAY_PT[n]||n).join(' — ')}</span>`;
+    saveState();
+    if(correct) setTimeout(resetMelodyDictation, 1500);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  RITMO
+// ═══════════════════════════════════════════════════════
+let rhythmTimes = [], rhythmGrid = [];
+function rhythmHit() {
+  const now = Date.now();
+  rhythmTimes.push(now);
+  const pad = document.getElementById('rhythm-pad');
+  pad.classList.add('hit');
+  setTimeout(() => pad.classList.remove('hit'), 150);
+  playTone(880, 0.05, 0, 'square');
+  if(rhythmTimes.length > 1) {
+    const intervals = rhythmTimes.slice(-6).map((t,i,a) => i > 0 ? t - a[i-1] : 0).filter(Boolean);
+    const avg = intervals.reduce((a,b)=>a+b,0) / intervals.length;
+    const bpm = Math.round(60000 / avg);
+    document.getElementById('detected-bpm').textContent = bpm;
+  }
+  if(rhythmTimes.length > 20) rhythmTimes = rhythmTimes.slice(-20);
+  updateBeatGrid();
+}
+function updateBeatGrid() {
+  const grid = document.getElementById('beat-grid');
+  if(!grid) return;
+  const beats = 8;
+  grid.innerHTML = Array.from({length:beats}, (_,i) =>
+    `<div class="beat-dot ${i===0?'accent':''} ${i<rhythmTimes.length%beats?'on':''}"></div>`
+  ).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+//  DOTZAUER
+// ═══════════════════════════════════════════════════════
+const DOTZAUER_STUDIES = [
+  { num:1, name:'Legato em cordas graves', focus:'Arco legato, notas longas. Atenção ao som cheio do talão à ponta.', diff:1 },
+  { num:2, name:'Variação melódica — legato', focus:'Muda distribuição de notas. Mantém arco legato contínuo.', diff:1 },
+  { num:3, name:'Ritmo variado', focus:'Ritmo mais variado. Ouça o pulso antes de tocar. Não apresse.', diff:2 },
+  { num:4, name:'Saltos de intervalo', focus:'Saltos maiores. Prepare o dedo antes de chegar na nota.', diff:2 },
+  { num:5, name:'Consolidação — 1ª fase', focus:'Mistura os elementos anteriores. Meça seu progresso aqui.', diff:2 },
+  { num:6, name:'Détaché — arcos separados', focus:'Som pontual, limpo. Arco curto e articulado no meio.', diff:3 },
+  { num:7, name:'Grupos de colcheias', focus:'Colcheias em grupos. Atenção ao ritmo. Conte mentalmente.', diff:3 },
+  { num:8, name:'Saltos de corda', focus:'Cotovelo direito se move para mudar de corda. Prepare com antecedência.', diff:3 },
+  { num:9, name:'Melodia expressiva', focus:'Melodia mais rica. Aqui começa a música de verdade.', diff:3 },
+  { num:10, name:'Desafio da Fase 1', focus:'O mais exigente até agora. Se travar muito, volte ao nº 9 por mais uma semana.', diff:4 },
+];
+
+function renderStudyList() {
+  const el = document.getElementById('study-list');
+  if(!el) return;
+  el.innerHTML = DOTZAUER_STUDIES.map(s => {
+    const done = s.num < state.currentStudy;
+    const curr = s.num === state.currentStudy;
+    const cls = done ? 'completed' : curr ? 'current-study' : '';
+    const status = done ? '✅' : curr ? '▶' : '○';
+    const diffPips = Array.from({length:4}, (_,i) =>
+      `<div class="diff-pip ${i < s.diff ? 'filled':''}"></div>`
+    ).join('');
+    return `
+      <div class="study-item ${cls}" onclick="selectStudy(${s.num})">
+        <div class="study-num">${s.num}</div>
+        <div class="study-info">
+          <div class="study-name">${s.name}</div>
+          <div class="study-focus">${s.focus}</div>
+          <div class="difficulty-bar" style="margin-top:0.3rem;">${diffPips}</div>
+        </div>
+        <div class="study-status">${status}</div>
+      </div>`;
+  }).join('');
+  updateCurrentStudyDisplay();
+}
+
+function selectStudy(num) {
+  state.currentStudy = num;
+  saveState();
+  updateCurrentStudyDisplay();
+  renderStudyList();
+}
+
+function updateCurrentStudyDisplay() {
+  const s = DOTZAUER_STUDIES.find(d => d.num === state.currentStudy) || DOTZAUER_STUDIES[0];
+  const el1 = document.getElementById('current-study-num');
+  const el2 = document.getElementById('current-study-name');
+  const el3 = document.getElementById('study-focus-text');
+  const el4 = document.getElementById('dotz-progress');
+  const el5 = document.getElementById('dotz-pct');
+  if(el1) el1.textContent = s.num;
+  if(el2) el2.textContent = s.name;
+  if(el3) el3.textContent = s.focus;
+  if(el4) el4.style.width = ((s.num / 113) * 100).toFixed(1) + '%';
+  if(el5) el5.textContent = `Estudo ${s.num} de 113`;
+}
+
+function markStudyComplete() {
+  if(state.currentStudy < 113) {
+    state.currentStudy++;
+    state.dotzauerCompleted++;
+    resetChecklist('dotz-checklist');
+    saveState();
+    renderStudyList();
+    updateStats();
+    checkTrophies();
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  CHECKLIST
+// ═══════════════════════════════════════════════════════
+function toggleCheck(item) {
+  const box = item.querySelector('.check-box');
+  const text = item.querySelector('.check-text');
+  const checked = box.classList.toggle('checked');
+  text.classList.toggle('done', checked);
+  box.textContent = checked ? '✓' : '✓';
+  updateChecklistProgress(item.parentElement);
+}
+
+function resetChecklist(id) {
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.querySelectorAll('.checklist-item').forEach(item => {
+    item.querySelector('.check-box')?.classList.remove('checked');
+    item.querySelector('.check-text')?.classList.remove('done');
+  });
+  updateChecklistProgress(el);
+}
+
+function updateChecklistProgress(container) {
+  const total = container?.querySelectorAll('.checklist-item').length || 0;
+  const done = container?.querySelectorAll('.check-box.checked').length || 0;
+  const prog = document.getElementById('bow-progress');
+  if(prog) prog.textContent = total > 0 ? `${done}/${total} concluídos` : '';
+}
+
+// ═══════════════════════════════════════════════════════
+//  SESSÃO E TIMER
+// ═══════════════════════════════════════════════════════
+let sessionTimer = null;
+function toggleSession() {
+  const btn = document.getElementById('session-btn');
+  state.sessionActive = !state.sessionActive;
+  if(state.sessionActive) {
+    state.sessionStart = Date.now();
+    btn.textContent = '⏹ Encerrar Sessão';
+    btn.className = 'btn btn-danger';
+    sessionTimer = setInterval(updateSessionTimer, 1000);
+  } else {
+    clearInterval(sessionTimer);
+    const mins = Math.floor((Date.now() - state.sessionStart) / 60000);
+    state.minutes += mins;
+    state.days++;
+    state.streak++;
+    saveState();
+    updateStats();
+    btn.textContent = '▶ Iniciar Sessão de Hoje';
+    btn.className = 'btn btn-primary';
+    document.getElementById('session-timer').textContent = '00:00';
+    checkTrophies();
+  }
+}
+
+function updateSessionTimer() {
+  const elapsed = Math.floor((Date.now() - (state.sessionStart || Date.now())) / 1000);
+  const m = Math.floor(elapsed / 60).toString().padStart(2,'0');
+  const s = (elapsed % 60).toString().padStart(2,'0');
+  document.getElementById('session-timer').textContent = `${m}:${s}`;
+}
+
+// ═══════════════════════════════════════════════════════
+//  ESTATÍSTICAS
+// ═══════════════════════════════════════════════════════
+function updateStats() {
+  const ids = ['stat-days','stat-minutes','stat-exercises','stat-dotzauer'];
+  const vals = [state.days, state.minutes, state.exercises, state.dotzauerCompleted];
+  ids.forEach((id,i) => { const el=document.getElementById(id); if(el) el.textContent=vals[i]; });
+  const st = document.getElementById('header-streak');
+  if(st) st.textContent = `🔥 ${state.streak} dias`;
+  document.getElementById('phase1-bar').style.width = Math.min(100, state.dotzauerCompleted * 20) + '%';
+  document.getElementById('phase2-bar').style.width = Math.min(100, Math.max(0,(state.dotzauerCompleted-5) * 20)) + '%';
+  document.getElementById('phase3-bar').style.width = Math.min(100, Math.max(0,(state.dotzauerCompleted-10) * 10)) + '%';
+}
+
+// ═══════════════════════════════════════════════════════
+//  CONQUISTAS / TROFÉUS
+// ═══════════════════════════════════════════════════════
+const TROPHIES = [
+  { id:'first_session', icon:'🎻', name:'Primeira Sessão', cond: () => state.days >= 1 },
+  { id:'week', icon:'📅', name:'7 dias seguidos', cond: () => state.streak >= 7 },
+  { id:'month', icon:'🗓', name:'30 dias praticados', cond: () => state.days >= 30 },
+  { id:'dotz5', icon:'📜', name:'Dotzauer 1–5', cond: () => state.dotzauerCompleted >= 5 },
+  { id:'dotz10', icon:'🏅', name:'Dotzauer 1–10', cond: () => state.dotzauerCompleted >= 10 },
+  { id:'ear10', icon:'👂', name:'10 exercícios de ouvido', cond: () => state.exercises >= 10 },
+  { id:'ear50', icon:'🎵', name:'50 exercícios de ouvido', cond: () => state.exercises >= 50 },
+  { id:'streak_int', icon:'⚡', name:'Sequência de 10 intervalos', cond: () => state.intervalScore?.streak >= 10 },
+];
+function checkTrophies() {
+  TROPHIES.forEach(t => { if(t.cond()) state.trophies[t.id] = true; });
+  saveState();
+}
+function renderProgress() {
+  document.getElementById('prog-days').textContent = state.days;
+  document.getElementById('prog-exercises').textContent = state.exercises;
+  document.getElementById('prog-streak').textContent = state.streak;
+  const grid = document.getElementById('trophy-grid');
+  if(grid) grid.innerHTML = TROPHIES.map(t =>
+    `<div class="trophy-item ${state.trophies[t.id]?'earned':''}">
+      <span class="trophy-icon">${t.icon}</span>
+      <div class="trophy-name">${t.name}</div>
+    </div>`
+  ).join('');
+  const log = document.getElementById('weekly-log');
+  if(log) log.innerHTML = state.weeklyLog.slice(-8).map(entry =>
+    `<div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid rgba(184,150,62,0.08);font-family:var(--font-text);font-size:0.9rem;">
+      <span style="color:var(--ivory-deep)">${entry.date}</span>
+      <span style="color:var(--gold)">${entry.mins} min</span>
+    </div>`
+  ).join('') || '<div style="color:var(--ink-soft);font-style:italic;font-family:var(--font-text);">Nenhuma sessão registrada ainda</div>';
+}
+function logSession() {
+  const now = new Date().toLocaleDateString('pt-BR');
+  state.weeklyLog.push({ date: now, mins: Math.floor(Math.random()*15+15) });
+  state.days++;
+  saveState();
+  renderProgress();
+  updateStats();
+}
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+function initApp() {
+  loadState();
+  updateStats();
+  updateScalePractice();
+  renderStudyList();
+  showScale('C','maior');
+  showScale('A','menor');
+  initTonicOptions();
+  // Tuner ticks
+  const ticks = document.getElementById('tuner-ticks');
+  if(ticks) {
+    for(let i=-5;i<=5;i++) {
+      const t = document.createElement('div');
+      t.className = 'tuner-tick';
+      t.style.left = (50 + i*8.5) + '%';
+      ticks.appendChild(t);
+    }
+  }
+  // Initial beat grid
+  updateBeatGrid();
+}
+
+// Auto-enter on load (skip splash for returning users)
+window.addEventListener('load', () => {
+  loadState();
+  if(state.days > 0) {
+    // Returning user — show splash briefly then enter
+    setTimeout(() => enterApp(), 1200);
+  }
+});
+</script>
+</body>
+</html>
